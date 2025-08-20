@@ -1,7 +1,9 @@
 **Welcome to the LV_ESP32 wiki!**
 
+<div align="center">
+<img width="1875" height="834" alt="Blanco_Logo-Galileo-sin-slogan" src="https://github.com/user-attachments/assets/c260e632-a7f7-4077-ad2b-2ebe3b6a005c" />
+</div>
 
-<img width="850" height="298" alt="logo" src="https://github.com/user-attachments/assets/6f40e447-9ce1-41cd-8b00-4970548e28d8" />
 
 ***
 
