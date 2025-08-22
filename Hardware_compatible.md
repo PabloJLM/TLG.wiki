@@ -32,4 +32,3 @@ Sin embargo solamente se han probado en las siguientes placas:
 
 
 
-
