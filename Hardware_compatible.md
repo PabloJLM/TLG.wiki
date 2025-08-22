@@ -23,7 +23,13 @@ Placas compatibles:
 - TTGO T-Beam con GPS y LoRa
 - TTGO T-Display
 
-Sin embargo solamente se han probado en algunas placas especificas:
+Sin embargo solamente se han probado en las siguientes placas:
+
+- ESP32 Dev Module genérico
+- NodeMCU ESP32
+- ESP32-S3 DevKitC-1
+
+
 
 
 
