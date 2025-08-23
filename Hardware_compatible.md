@@ -7,7 +7,7 @@ Esta sección detalla los **microcontroladores ESP32** compatibles con el framew
 ## ESP32 soportadas
 El Firmware fue diseñado para el core oficial de Espressif para placas ESP32, este core incluye soporte para una amplia variedad de placas basadas en ESP32.
 ***
-## Placas compatibles:
+### Placas compatibles:
 - ESP32 Dev Module 
 - ESP32 Dev Module genérico
 - DOIT ESP32 DEVKIT V1
