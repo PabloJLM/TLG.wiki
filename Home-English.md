@@ -69,7 +69,7 @@ There are 2 methods: **Online Installation** and **Local Installation**.
 
 ## Documentation
 Available sections:  
-- [Compatible Hardware](./Hardware_compatible)  
+- [Compatible Hardware](./Compatible_hardware)  
 - [Hardware Configuration](./Configuración-de-Hardware)  
 - [LabVIEW ↔ ESP32 Communication](./Comunicación-LabVIEW-ESP32)  
 - [Available Functions](./Funciones-Disponibles)  
