@@ -4,4 +4,4 @@ Una vez instalado el paquete y haber verificado que la paleta de controles y pro
 Debemos configurar la ESP32 
 
 1. Conectar la placa por medio de USB 
-2. 
+2. Abrir la pestaña de *Tools* y buscar el apartado *LV_ESP32*
