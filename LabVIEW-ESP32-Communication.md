@@ -47,8 +47,8 @@ Each instruction sent from LabVIEW corresponds to an operation on the ESP32, and
 
 ## Communication Example
 
-**LabVIEW sends (set pin 2 HIGH):**  
-0x01 0x02 0x01
+**LabVIEW sends (set pin 2 HIGH):** 0x01 0x02 0x01
+
 **ESP32 responds:**
 'A'
 
