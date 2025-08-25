@@ -71,7 +71,7 @@ There are 2 methods: **Online Installation** and **Local Installation**.
 Available sections:  
 - [Compatible Hardware](./Compatible_hardware)  
 - [Hardware Configuration](./Configuración-de-Hardware)  
-- [LabVIEW ↔ ESP32 Communication](./LabVIEW ↔ ESP32 Communication)  
+- [LabVIEW ↔ ESP32 Communication](./LabVIEW-ESP32-Communication)  
 - [Available Functions](./Funciones-Disponibles)  
 - [Examples](./Ejemplos)  
 - [Frequently Asked Questions (FAQ)](./FAQ)  
