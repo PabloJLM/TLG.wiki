@@ -2,7 +2,7 @@
 
 ---
 
-## 🇪🇸 Secciones Disponibles:
+## Secciones Disponibles:
 - [Hardware compatible](./Hardware_compatible) <!-- Poner las ESP32 de la U y su pinout igual con las que ya probé -->
 - [Configuración de Hardware](./Configuración-de-Hardware) <!-- Uso de Galiot y tablas de canales/pines para las ESP32 de la U -->
 - [Comunicación LabVIEW ↔ ESP32](./Comunicación-LabVIEW-ESP32) <!-- Explicar cómo funciona la trama -->
@@ -12,7 +12,7 @@
 
 ---
 
-## 🇬🇧 Available Sections:
+## Available Sections:
 - [Compatible Hardware](./Compatible_Hardware)
 - [Hardware Configuration](./Hardware_Configuration) <!-- Versión en inglés pendiente -->
 - [LabVIEW ↔ ESP32 Communication](./LabVIEW-ESP32-Communication)
