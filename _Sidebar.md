@@ -9,7 +9,7 @@
 ## 🖥️ Hardware
 - [Hardware compatible](./Hardware-ESP32)
 - [Configuración de Hardware](./Configuracion-Hardware)
-- [Compatible Hardware (EN)](./Hardware-ESP32-English)
+- [Compatible Hardware (EN)](./Compatible_hardware)
 - [Hardware Setup (EN)](./Hardware-Setup)
 
 ## 🔌 Comunicación
