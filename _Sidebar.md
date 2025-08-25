@@ -1,4 +1,4 @@
-# 📚 LV_ESP32 Wiki
+# LV_ESP32 Wiki
 
 ---
 
