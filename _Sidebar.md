@@ -1,29 +1,21 @@
 # 📚 LV_ESP32 Wiki
 
-## 🌐 Language
-- [Español Home](./Home)
-- [English Home](./Home-English)
+---
+
+## 🇪🇸 Secciones Disponibles:
+- [Hardware compatible](./Hardware_compatible) <!-- Poner las ESP32 de la U y su pinout igual con las que ya probé -->
+- [Configuración de Hardware](./Configuración-de-Hardware) <!-- Uso de Galiot y tablas de canales/pines para las ESP32 de la U -->
+- [Comunicación LabVIEW ↔ ESP32](./Comunicación-LabVIEW-ESP32) <!-- Explicar cómo funciona la trama -->
+- [Funciones Disponibles](./Funciones-Disponibles) <!-- Poner las funciones con su descripción -->
+- [Ejemplos](./Ejemplos) <!-- Ejemplos básicos puntuales -->
+- [Preguntas Frecuentes (FAQ)](./FAQ) <!-- FAQ -->
 
 ---
 
-## 🖥️ Hardware
-- [Hardware compatible](./Hardware-ESP32)
-- [Configuración de Hardware](./Configuracion-Hardware)
-- [Compatible Hardware (EN)](./Compatible_hardware)
-- [Hardware Setup (EN)](./Hardware-Setup)
-
-## 🔌 Comunicación
-- [Comunicación LabVIEW ↔ ESP32](./Comunicacion-ESP32)
-- [LabVIEW ↔ ESP32 Communication (EN)](./Communication-ESP32)
-
-## ⚙️ Funcionalidades
-- [Funciones Disponibles](./Funciones)
-- [Available Functions (EN)](./Functions-English)
-
-## 📊 Ejemplos
-- [Ejemplos](./Ejemplos)
-- [Examples (EN)](./Examples-English)
-
-## ❓ FAQ
-- [Preguntas Frecuentes (FAQ)](./FAQ)
-- [FAQ (EN)](./FAQ-English)
+## 🇬🇧 Available Sections:
+- [Compatible Hardware](./Compatible_Hardware)
+- [Hardware Configuration](./Hardware_Configuration) <!-- Versión en inglés pendiente -->
+- [LabVIEW ↔ ESP32 Communication](./LabVIEW-ESP32-Communication)
+- [Available Functions](./Available_Functions) <!-- Versión en inglés pendiente -->
+- [Examples](./Examples) <!-- Versión en inglés pendiente -->
+- [Frequently Asked Questions (FAQ)](./FAQ) <!-- Versión en inglés pendiente -->
