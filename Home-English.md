@@ -92,5 +92,3 @@ Available sections:
 
 ## License
 This project is distributed under the **MIT License**, allowing its use, modification, and distribution for educational and personal purposes, provided that credit is maintained to the original authors.  
-
-© 2025 Pablo Jose Lopez Mazariegos
