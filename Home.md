@@ -78,5 +78,3 @@ Secciones Disponibles:
 ## Licencia
 
 Este proyecto se distribuye bajo la licencia **MIT**, lo que permite su uso, modificación y distribución con fines educativos y personales, siempre que se mantenga el crédito a los autores originales.  
-
-© 2025 Pablo Jose López Mazariegos
