@@ -149,6 +149,14 @@ Ejemplo: Envío y recepción de datos por Serial (3 bytes)
 
 Este ejemplo muestra cómo construir y enviar una instrucción de 3 bytes en formato hexadecimal mediante el puerto serial en LV_ESP32, y cómo recibir un byte de respuesta. Está diseñado para depuración avanzada o para desarrollar nuevos VIs siguiendo un protocolo específico.
 
+Funcionamiento del protocolo:
+* Byte 0 -> instruccion
+* Byte 1 -> pin a usar
+* Byte 2 -> valor a escribir (dejar en 0 para lecturas) 
+
 **Nota: Este ejemplo demuestra cómo funciona el protocolo y no se recomienda para usuarios sin experiencia, ya que un uso incorrecto podría generar errores o comportamientos inesperados.**
 
-<p style="color: blue;">Este texto es azul con estilo inline.</p>
+<p align="center">
+<img width="1161" height="574" alt="image" src="https://github.com/user-attachments/assets/3843387c-2dee-4378-a94f-5b8924e31f7e" />
+</p>
+
