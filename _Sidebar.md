@@ -18,4 +18,4 @@
 - [LabVIEW ↔ ESP32 Communication](./LabVIEW-ESP32-Communication)
 - [Available Functions](./Available_Functions)
 - [Examples](./Examples)
-- [Frequently Asked Questions (FAQ)](./FAQ)
+- [Frequently Asked Questions (FAQ)](./FAQ_english)
