@@ -31,8 +31,6 @@ Its purpose is to facilitate learning embedded systems and instrumentation panel
 - TDMS report reading.  
 - Analog accelerometer reading (ADXL335).  
 - Function generator.  
-- MQTT subscription.  
-- MQTT publishing.
 
 ---
 
@@ -70,10 +68,10 @@ There are 2 methods: **Online Installation** and **Local Installation**.
 ## Documentation
 Available sections:  
 - [Compatible Hardware](./Compatible_hardware)  
-- [Hardware Configuration](./Configuración-de-Hardware)  
+- [Hardware Configuration](./Hardware_Configuration)  
 - [LabVIEW ↔ ESP32 Communication](./LabVIEW-ESP32-Communication)  
-- [Available Functions](./Funciones-Disponibles)  
-- [Examples](./Ejemplos)  
+- [Available Functions](./Available_Functions)  
+- [Examples](./Examples)  
 - [Frequently Asked Questions (FAQ)](./FAQ)  
 
 ---

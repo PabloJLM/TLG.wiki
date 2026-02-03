@@ -1,8 +1,6 @@
 # Bienvenido a la wiki de **LV_ESP32**
 
-
 Read this wiki in: [Español](./Home) | [English](./Home-English)
-
 
 <img width="800" height="logo" alt="Blanco_Logo-Galileo-sin-slogan" src="https://github.com/user-attachments/assets/c260e632-a7f7-4077-ad2b-2ebe3b6a005c" />
 
@@ -25,8 +23,6 @@ Su propósito es facilitar el aprendizaje de sistemas embebidos y paneles de ins
 - Lectura de reportes TDMS.
 - Lectura de acelerometro analogico tipo ADXL335.
 - Generador de Funciones.  
-- Suscripcion a MQTT
-- Publicacion a MQTTaaaaaaaaaaaaaaaaaa
 ***
 ## Instalación
 Existen 2 metodos: instalacion Local e instalacion Online 
@@ -58,12 +54,12 @@ Existen 2 metodos: instalacion Local e instalacion Online
 ***
 ## Documentación
 Secciones Disponibles:
-- [Hardware compatible](./Hardware_compatible) <!--Poner las esp32 de la U y su pinout igual con las que ya probe xd-->
-- [Configuración de Hardware](./Configuración-de-Hardware) <!--Aca mencionar lo de uso de Galiot y tablas de canales y pines para las esp32 de la U-->
-- [Comunicación LabVIEW ↔ ESP32](./Comunicación-LabVIEW-ESP32)<!--Explicar como funciona la trama-->
-- [Funciones Disponibles](./Funciones-Disponibles)<!--Poner las funciones con su descripcion xd-->
-- [Ejemplos](./Ejemplos)<!--Ejemplos basicos puntuales-->
-- [Preguntas Frecuentes (FAQ)](./FAQ)<!--FAQ alch no se que poner-->
+- [Hardware compatible](./Hardware_compatible)
+- [Configuración de Hardware](./Configuración-de-Hardware)
+- [Comunicación LabVIEW ↔ ESP32](./Comunicación-LabVIEW-ESP32)
+- [Funciones Disponibles](./Funciones-Disponibles)
+- [Ejemplos](./Ejemplos)
+- [Preguntas Frecuentes (FAQ)](./FAQ)
 ***
 ## Autoría
 - **Pablo Jose Lopez Mazariegos**  

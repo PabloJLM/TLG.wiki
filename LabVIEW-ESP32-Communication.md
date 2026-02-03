@@ -40,22 +40,20 @@ Each instruction sent from LabVIEW corresponds to an operation on the ESP32, and
 | `0x06` | Analog write DAC (pins 25 or 26) | `pin`, `val (0–255)` | `'A'` or `'X'` |
 | `0x07` | Hardware PWM (LEDC) | `pin`, `duty (0–255)` | `'A'` |
 | `0xF0` | Ping / keep-alive | — | `'A'` |
-| `0xF1` | WiFi connection status | — | `'A'` if connected, `'X'` otherwise |
-| `0xF2` | Cancel MQTT subscription | — | — |
 
 ---
 
 ## Communication Example
 
-**LabVIEW sends (set pin 2 HIGH):** 0x01 0x02 0x01
+**LabVIEW sends (set pin 2 HIGH):**  
+`0x01 0x02 0x01`
 
-**ESP32 responds:**
-'A'
+**ESP32 responds:**  
+`'A'`
 
 ---
 
 ## Notes
 
 - The protocol is **extensible**: new instructions can be added as needed.  
-- Commands `A<ip> <topic> <msg>` and `B<ip> <topic>` allow publishing/subscribing via MQTT, but are experimental.  
 - Always use a **timeout in LabVIEW** to prevent blocking if no response is received.  
