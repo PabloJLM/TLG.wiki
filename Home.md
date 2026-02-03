@@ -26,7 +26,7 @@ Su propósito es facilitar el aprendizaje de sistemas embebidos y paneles de ins
 - Lectura de acelerometro analogico tipo ADXL335.
 - Generador de Funciones.  
 - Suscripcion a MQTT
-- Publicacion a MQTT
+- Publicacion a MQTTaaaaaaaaaaaaaaaaaa
 ***
 ## Instalación
 Existen 2 metodos: instalacion Local e instalacion Online 
