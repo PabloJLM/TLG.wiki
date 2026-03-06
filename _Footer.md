@@ -1,1 +1,1 @@
-© 2025 Pablo Jose López Mazariegos
+© 2026 Universidad Galileo
