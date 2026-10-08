@@ -23,7 +23,7 @@ Es abierto y mínimo, así que cualquier lenguaje que abra un puerto serie puede
 ## Reglas generales
 
 - El **primer byte** es el comando. Después van sus parámetros, con la cantidad fija que indica la tabla.
-- La respuesta es de **exactamente 2 bytes**, salvo en tres casos que se indican abajo.
+- La respuesta es de **exactamente 2 bytes**, salvo en dos casos que se indican abajo.
   - Escrituras: `'A'` `'A'` (bien) o `'X'` `'X'` (error).
   - Lecturas digitales: `'A'` y luego el valor.
 - **`XX` significa error o "esta placa no puede"**: parámetro fuera de rango, comando desconocido, DAC en una placa sin DAC, o parámetros que no llegaron a tiempo.
@@ -31,13 +31,12 @@ Es abierto y mínimo, así que cualquier lenguaje que abra un puerto serie puede
 - Un comando desconocido responde `XX`.
 - Los VIs del paquete siempre hacen la misma secuencia: **limpiar buffer → escribir N bytes → leer 2 bytes**.
 
-### Las tres respuestas que no son de 2 bytes
+### Las dos respuestas que no son de 2 bytes
 
 | Comando | Respuesta |
 |---|---|
 | `0x05` lectura analógica | Texto ASCII, de longitud variable, terminado en salto de línea |
 | `0xEF` identidad | Línea de texto |
-| `0xD2` recibir ESP-NOW | Línea de texto |
 
 ---
 
@@ -56,11 +55,6 @@ Es abierto y mínimo, así que cualquier lenguaje que abra un puerto serie puede
 | `0x09` | LCD I2C | `dirección`, `col`, `fila`, `largo`, `texto…` | `AA` |
 | `0xEF` | Identidad | ninguno | `LV,<variante>,<versión>,<mac>` |
 | `0xF0` | Ping | ninguno | `AA` |
-| `0xD1` | ESP-NOW enviar | `mac`(6), `largo`, `datos…` | `AA` o `XX` |
-| `0xD2` | ESP-NOW recibir | ninguno | `<mac>,<datos>` o `-` |
-| `0xD3` | ESP-NOW canal | `canal` (1–13) | `AA` o `XX` |
-
-Los comandos `0xD1`, `0xD2` y `0xD3` solo existen en las variantes "+ ESP-NOW" del firmware. En las demás responden `XX`.
 
 ---
 
@@ -115,10 +109,10 @@ Siempre devuelve un valor de **0 a 4095**, sea cual sea la placa. En un Arduino 
 ```
 envía:    05 [pin]
 responde: "2048" + salto de línea          (texto ASCII, longitud variable)
-          "-1"   + salto de línea          el pin no se puede leer ahora
+          "-1"   + salto de línea          el comando llegó incompleto
 ```
 
-Responde `-1` en las variantes ESP-NOW cuando el pin pertenece al ADC2 y el radio está encendido.
+Responde `-1` si el comando llegó incompleto (faltó el pin).
 
 Es la única lectura cuya respuesta no tiene longitud fija. Por eso el VI de lectura analógica lee hasta el salto de línea, en vez de contar 2 bytes.
 
@@ -171,12 +165,11 @@ Pregunta a la placa qué firmware tiene. Existe en todas las variantes.
 
 ```
 envía:    EF
-responde: "LV,ESP32,2.1.0,-"                       placa ESP32 sin radio
+responde: "LV,ESP32,2.1.0,-"                       placa ESP32
           "LV,AVR,2.1.0,-"                          Arduino UNO/Nano/MEGA
-          "LV,ESP32-ESPNOW,2.1.0,AA:BB:CC:DD:EE:FF" ESP32 con ESP-NOW
 ```
 
-Los campos son: `LV`, variante, versión del firmware y MAC (o `-` si la variante no tiene radio). Sirve para que LabVIEW o la interfaz sepa con qué se está hablando.
+Los campos son: `LV`, variante, versión del firmware y un último campo que por ahora siempre es `-`. Sirve para que LabVIEW o la interfaz sepa con qué se está hablando.
 
 ### 0xF0 · Ping
 
@@ -184,43 +177,6 @@ Los campos son: `LV`, variante, versión del firmware y MAC (o `-` si la variant
 envía:    F0
 responde: 'A' 'A'
 ```
-
----
-
-## Comandos ESP-NOW
-
-Solo en las variantes "+ ESP-NOW". El detalle de uso está en [ESP-NOW](./ESP-NOW); aquí el formato en el cable.
-
-### 0xD1 · Enviar
-
-```
-envía:    D1 [mac0..mac5] [largo] [datos…]       largo ≤ 200
-responde: 'A' 'A'    mensaje entregado al radio
-          'X' 'X'    largo > 200, parámetros incompletos o el envío falló
-```
-
-Para enviar a **todas** las placas a la vez, usa la MAC de difusión `FF:FF:FF:FF:FF:FF`. No hay un comando aparte para broadcast. La primera vez que envías a una MAC, el firmware la registra solo.
-
-### 0xD2 · Recibir
-
-No bloquea: siempre responde de inmediato.
-
-```
-envía:    D2
-responde: "AA:BB:CC:DD:EE:FF,hola" + salto de línea    hay un mensaje en cola
-          "-" + salto de línea                          no hay nada
-```
-
-La cola guarda hasta 6 mensajes. Los saltos de línea que vengan dentro del dato se cambian por espacios, para que el mensaje siga siendo una sola línea.
-
-### 0xD3 · Canal del radio
-
-```
-envía:    D3 [canal]               canal: 1 a 13
-responde: 'A' 'A' o 'X' 'X'
-```
-
-Dos placas solo se ven si están en el **mismo canal**.
 
 ---
 
@@ -237,7 +193,6 @@ Dos placas solo se ven si están en el **mismo canal**.
 | Escribir "Hola" en la LCD (0x27), columna 0, fila 0 | `09 27 00 00 04 48 6F 6C 61` | `AA` |
 | Preguntar identidad | `EF` | `LV,ESP32,2.1.0,-` |
 | Ping | `F0` | `AA` |
-| Enviar "hi" por ESP-NOW a todos | `D1 FF FF FF FF FF FF 02 68 69` | `AA` |
 
 Puedes ver este protocolo en acción con el ejemplo **Protocol Debug.vi** (ver [Ejemplos](./Ejemplos)).
 

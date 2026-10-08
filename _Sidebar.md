@@ -6,7 +6,6 @@
 - [Configuración de Hardware](./Configuración-de-Hardware)
 - [Comunicación](./Comunicación-LabVIEW-ESP32)
 - [Funciones Disponibles](./Funciones-Disponibles)
-- [ESP-NOW](./ESP-NOW)
 - [Ejemplos](./Ejemplos)
 - [FAQ](./FAQ)
 
@@ -16,6 +15,5 @@
 - [Hardware Configuration](./Hardware_Configuration)
 - [Communication](./LabVIEW-ESP32-Communication)
 - [Available Functions](./Available_Functions)
-- [ESP-NOW](./ESP-NOW-English)
 - [Examples](./Examples)
 - [FAQ](./FAQ_English)

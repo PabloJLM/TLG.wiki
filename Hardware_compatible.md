@@ -17,7 +17,6 @@ LV_ESP32 usa **un solo firmware** (`firmware/firmware.ino`) que se compila con *
 | ESP32-S3 Dev Module | En catálogo | Sin DAC. |
 | Arduino Nano ESP32 | En catálogo | Placa oficial de Arduino (ESP32-S3). Sin DAC. NeoPixel en otro pin. |
 | Arduino MEGA 2560 | En catálogo | Sin DAC. |
-| ESP32 / WROVER / Nano ESP32 **+ ESP-NOW** | En catálogo | Mismo firmware con radio activado. Ver [ESP-NOW](./ESP-NOW). |
 
 **Probada** significa que se cargó el firmware actual y se corrió **Probar tarjeta** contra el hardware real. **En catálogo** significa que la placa está configurada y debería funcionar, pero no se ha verificado en hardware todavía; si la usas y funciona (o falla), avísanos.
 
@@ -62,10 +61,6 @@ Resolución de 8 bits (0–255) en todas. En ESP32 es PWM por hardware a 1000 Hz
 ### NeoPixel
 
 Hasta **16 pixeles** en cadena. El orden de color es GRB (WS2812B). Si tu tira tiene menos, los índices sobrantes no iluminan nada.
-
-### ESP-NOW y el ADC2
-
-Con el radio encendido (variantes "+ ESP-NOW"), los pines del ADC2 del ESP32 no se pueden leer: GPIO 0, 2, 4, 12, 13, 14, 15, 25, 26 y 27. El firmware devuelve `-1` en vez de un valor inválido. Usa pines del ADC1 (GPIO 32 a 39).
 
 ### Memoria en AVR
 

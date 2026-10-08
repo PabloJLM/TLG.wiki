@@ -23,7 +23,7 @@ It is open and minimal, so any language that can open a serial port can speak it
 ## General rules
 
 - The **first byte** is the command. Its parameters follow, in the fixed number given by the table.
-- The reply is **exactly 2 bytes**, except in three cases listed below.
+- The reply is **exactly 2 bytes**, except in two cases listed below.
   - Writes: `'A'` `'A'` (ok) or `'X'` `'X'` (error).
   - Digital reads: `'A'` and then the value.
 - **`XX` means error or "this board cannot do that"**: parameter out of range, unknown command, DAC on a board without DAC, or parameters that did not arrive in time.
@@ -31,13 +31,12 @@ It is open and minimal, so any language that can open a serial port can speak it
 - An unknown command answers `XX`.
 - The package VIs always do the same sequence: **flush buffer → write N bytes → read 2 bytes**.
 
-### The three replies that are not 2 bytes
+### The two replies that are not 2 bytes
 
 | Command | Reply |
 |---|---|
 | `0x05` analog read | ASCII text, variable length, ending in a line break |
 | `0xEF` identity | A line of text |
-| `0xD2` ESP-NOW receive | A line of text |
 
 ---
 
@@ -56,11 +55,6 @@ It is open and minimal, so any language that can open a serial port can speak it
 | `0x09` | I2C LCD | `address`, `col`, `row`, `length`, `text…` | `AA` |
 | `0xEF` | Identity | none | `LV,<variant>,<version>,<mac>` |
 | `0xF0` | Ping | none | `AA` |
-| `0xD1` | ESP-NOW send | `mac`(6), `length`, `data…` | `AA` or `XX` |
-| `0xD2` | ESP-NOW receive | none | `<mac>,<data>` or `-` |
-| `0xD3` | ESP-NOW channel | `channel` (1–13) | `AA` or `XX` |
-
-Commands `0xD1`, `0xD2` and `0xD3` only exist in the "+ ESP-NOW" firmware variants. On the others they answer `XX`.
 
 ---
 
@@ -115,10 +109,10 @@ Always returns a value from **0 to 4095**, whatever the board. On an Arduino UNO
 ```
 send:  05 [pin]
 reply: "2048" + line break          (ASCII text, variable length)
-       "-1"   + line break          the pin cannot be read right now
+       "-1"   + line break          the command arrived incomplete
 ```
 
-It answers `-1` in the ESP-NOW variants when the pin belongs to ADC2 and the radio is on.
+It answers `-1` if the command arrived incomplete (the pin was missing).
 
 It is the only read whose reply has no fixed length. That is why the analog read VI reads up to the line break instead of counting 2 bytes.
 
@@ -171,12 +165,11 @@ Asks the board which firmware it runs. It exists in every variant.
 
 ```
 send:  EF
-reply: "LV,ESP32,2.1.0,-"                        ESP32 board without radio
+reply: "LV,ESP32,2.1.0,-"                        ESP32 board
        "LV,AVR,2.1.0,-"                          Arduino UNO/Nano/MEGA
-       "LV,ESP32-ESPNOW,2.1.0,AA:BB:CC:DD:EE:FF" ESP32 with ESP-NOW
 ```
 
-Fields are: `LV`, variant, firmware version and MAC (or `-` if the variant has no radio). It lets LabVIEW or the interface know what it is talking to.
+Fields are: `LV`, variant, firmware version and a last field that is always `-` for now. It lets LabVIEW or the interface know what it is talking to.
 
 ### 0xF0 · Ping
 
@@ -184,43 +177,6 @@ Fields are: `LV`, variant, firmware version and MAC (or `-` if the variant has n
 send:  F0
 reply: 'A' 'A'
 ```
-
----
-
-## ESP-NOW commands
-
-Only in the "+ ESP-NOW" variants. Usage details are in [ESP-NOW](./ESP-NOW-English); here is the wire format.
-
-### 0xD1 · Send
-
-```
-send:  D1 [mac0..mac5] [length] [data…]       length ≤ 200
-reply: 'A' 'A'    message handed to the radio
-       'X' 'X'    length > 200, incomplete parameters or the send failed
-```
-
-To send to **all** boards at once, use the broadcast MAC `FF:FF:FF:FF:FF:FF`. There is no separate broadcast command. The first time you send to a MAC, the firmware registers it by itself.
-
-### 0xD2 · Receive
-
-Does not block: it always answers immediately.
-
-```
-send:  D2
-reply: "AA:BB:CC:DD:EE:FF,hello" + line break    a message was queued
-       "-" + line break                           nothing waiting
-```
-
-The queue holds up to 6 messages. Line breaks inside the data are replaced by spaces so the message stays a single line.
-
-### 0xD3 · Radio channel
-
-```
-send:  D3 [channel]               channel: 1 to 13
-reply: 'A' 'A' or 'X' 'X'
-```
-
-Two boards only see each other if they are on the **same channel**.
 
 ---
 
@@ -237,7 +193,6 @@ Two boards only see each other if they are on the **same channel**.
 | Write "Hola" on the LCD (0x27), column 0, row 0 | `09 27 00 00 04 48 6F 6C 61` | `AA` |
 | Ask identity | `EF` | `LV,ESP32,2.1.0,-` |
 | Ping | `F0` | `AA` |
-| Send "hi" over ESP-NOW to everyone | `D1 FF FF FF FF FF FF 02 68 69` | `AA` |
 
 You can see the protocol in action with the **Protocol Debug.vi** example (see [Examples](./Examples)).
 

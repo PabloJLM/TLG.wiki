@@ -18,7 +18,7 @@ There are two windows, one double-click each:
 - LabVIEW 2025 Q1 or later and the LV_ESP32 package installed (see [Home](./Home-English)).
 - A board from the [Compatible Hardware](./Compatible_hardware) list.
 - A **data** USB cable (not charge-only).
-- Internet **only** the first time, to download the tools.
+- Internet **only** the first time, to download the tools. With the **portable ZIP** it is not needed: it already includes them (see [Home](./Home-English#two-ways-to-get-the-project)).
 
 You do not need Arduino IDE, Python or anything else: the package ships its own Python and downloads its own arduino-cli, all inside its folder. Nothing is installed in your Windows user profile.
 
@@ -72,7 +72,7 @@ Each family is installed once: if you later want to use a UNO as well as an ESP3
 ## Step 4. Upload the firmware
 
 1. In the main window click **Cargar firmware**.
-2. Pick your **board**. If your board has an ESP-NOW variant, pick the one that says "+ ESP-NOW" only if you will use the radio (see [ESP-NOW](./ESP-NOW-English)).
+2. Pick your **board**.
 3. Pick the **port**. If it does not show up, click **Actualizar** (Refresh).
 4. Click **Cargar firmware**.
 
@@ -98,8 +98,7 @@ This is a separate window that tells you in about 30 seconds whether **the probl
 
 1. Pick the **port** (use **Actualizar** if it does not appear).
 2. Check the test pins: **digital**, **analog** and **PWM**. They default to ESP32 values (4, 34 and 13). With an Arduino UNO change them to its own (4, 14 and 9; analog A0 is pin 14). See the pin table in [Compatible Hardware](./Compatible_hardware).
-3. **Segunda placa** (Second board) is optional and only used to test ESP-NOW between two boards.
-4. Click **Probar** (Test).
+3. Click **Probar** (Test).
 
 The window sends every command of the [protocol](./LabVIEW-ESP32-Communication) and checks the replies. If everything went well, it says so at the end. It also asks you to look at physical things, because a program cannot verify those: that an LED at half power looks half-lit, that the NeoPixels go through red, green and blue, that the DAC measures about 2.6 V.
 

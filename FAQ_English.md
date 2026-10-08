@@ -10,7 +10,7 @@ This section answers the most common questions about the LV_ESP32 framework.
 
 ### What is LV_ESP32?
 
-LV_ESP32 is an educational framework that connects LabVIEW with Arduino and ESP32 boards over a serial port. It gives you virtual instrumentation — digital pins, PWM, ADC, DAC, servos, NeoPixels, I2C LCD and ESP-NOW wireless communication — without programming the board directly.
+LV_ESP32 is an educational framework that connects LabVIEW with Arduino and ESP32 boards over a serial port. It gives you virtual instrumentation — digital pins, PWM, ADC, DAC, servos, NeoPixels, I2C LCD — without programming the board directly.
 
 ### What user level is it designed for?
 
@@ -28,7 +28,6 @@ The big change is how the firmware is uploaded:
 
 - **esptool is gone.** It now uses **arduino-cli**, Arduino's official tool, embedded in the project.
 - **Real multi-board support.** The same protocol runs on ESP32 and on Arduino AVR (UNO, Nano, Mega) thanks to a hardware abstraction layer (`lv_hal.h`).
-- **ESP-NOW.** Wireless communication between boards, as new commands over the same USB port.
 - **Everything from a graphical interface.** You never need to open a terminal or PowerShell.
 
 **The communication protocol did not change.** VIs from previous versions keep working unmodified.
@@ -55,7 +54,6 @@ The big change is how the firmware is uploaded:
 | ESP32-S3 DevKit | No DAC. |
 | Arduino Nano ESP32 | Official Arduino board. No DAC. NeoPixel on a different pin. |
 | Arduino MEGA 2560 | No DAC. |
-| "+ ESP-NOW" variants | ESP32 and Nano ESP32, with the radio enabled. |
 
 **Not currently supported:** ESP32-C3 and ESP32-C6 (RISC-V architecture, not in the catalog), and STM32 (the code exists but has not been tested on hardware).
 
@@ -146,11 +144,11 @@ Repeat **Cargar firmware** (`tools\lv_gui.bat`). The new firmware overwrites the
 
 ### How do I know which firmware my board has?
 
-With the identity command `0xEF`, which exists in every variant. It answers something like `LV,ESP32,2.1.0,-`: variant, firmware version and MAC (if it has a radio). If it does not answer in that format, the board does not have this firmware or it needs to be uploaded again.
+With the identity command `0xEF`, which exists in every variant. It answers something like `LV,ESP32,2.1.0,-`: variant, firmware version and a last field that is always `-` for now. If it does not answer in that format, the board does not have this firmware or it needs to be uploaded again.
 
 ### Do I need internet to use it?
 
-Only the first time, for **Instalar dependencias**. After that, uploading the firmware and using the VIs works offline.
+Only the first time, for **Instalar dependencias**. After that, uploading the firmware and using the VIs works offline. With the **portable ZIP** you do not even need that, because it already includes the tools and the support for the boards it was built with (see [Home](./Home-English#two-ways-to-get-the-project)).
 
 ---
 
@@ -266,17 +264,9 @@ LabVIEW  <──────────────     'A' 'A'            <─
 
 It is open and only two bytes: any language that opens a serial port can speak it. This project's tests are written in Python. Full detail in [Communication](./LabVIEW-ESP32-Communication).
 
-### What is ESP-NOW and how do I use it?
-
-Direct communication between ESP32 boards with no router, no WiFi and no IPs to configure. It is enabled by uploading a firmware variant marked **"+ ESP-NOW"** in the board selector.
-
-The commands are part of the same USB protocol: send to a MAC, receive without blocking, and set the channel. To transmit to all boards at once use the broadcast MAC `FF:FF:FF:FF:FF:FF`. Full guide in [ESP-NOW](./ESP-NOW-English).
-
-**Watch out:** with the radio on, the ESP32's ADC2 pins (GPIO 0, 2, 4, 12, 13, 14, 15, 25, 26, 27) cannot be read. The firmware returns `-1` instead of an invented number. Use ADC1 pins (GPIO 32 to 39) when working with ESP-NOW.
-
 ### What about WiFi/MQTT?
 
-They are not in this version. Wireless communication is handled with ESP-NOW, which is simpler, needs no network infrastructure and is enough for the educational use case.
+They are not in this version.
 
 ### Can I control several boards from a single VI?
 
@@ -357,10 +347,6 @@ The UNO and Nano have only 2 KB of RAM. Check the **Cargar firmware** log for th
 3. Avoid long wires: they act as antennas
 4. Do not power sensors from the board's pins; use a stable supply
 5. The ESP32 ADC is **not linear near zero** — calibrate it with two known points if you need accuracy
-
-### The ADC always returns -1
-
-You are reading an ADC2 pin with the ESP-NOW radio on. Switch to an ADC1 pin (GPIO 32 to 39).
 
 ### The servo moves erratically
 

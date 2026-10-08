@@ -10,7 +10,7 @@ Esta sección responde las preguntas más comunes sobre el framework LV_ESP32.
 
 ### ¿Qué es LV_ESP32?
 
-LV_ESP32 es un framework educativo que conecta LabVIEW con placas Arduino y ESP32 por puerto serie. Permite instrumentación virtual —pines digitales, PWM, ADC, DAC, servos, NeoPixels, LCD I2C y comunicación inalámbrica ESP-NOW— sin programar la placa directamente.
+LV_ESP32 es un framework educativo que conecta LabVIEW con placas Arduino y ESP32 por puerto serie. Permite instrumentación virtual —pines digitales, PWM, ADC, DAC, servos, NeoPixels, LCD I2C— sin programar la placa directamente.
 
 ### ¿Para qué nivel de usuario está diseñado?
 
@@ -28,7 +28,6 @@ El cambio grande es cómo se carga el firmware:
 
 - **Ya no se usa esptool.** Ahora se usa **arduino-cli**, la herramienta oficial de Arduino, embebida dentro del proyecto.
 - **Soporte multi-placa real.** El mismo protocolo corre en ESP32 y en Arduino AVR (UNO, Nano, Mega) gracias a una capa de abstracción de hardware (`lv_hal.h`).
-- **ESP-NOW.** Comunicación inalámbrica entre placas, como comandos nuevos sobre el mismo puerto USB.
 - **Todo desde interfaz gráfica.** No hace falta abrir una terminal ni PowerShell en ningún momento.
 
 **El protocolo de comunicación no cambió.** Los VIs de versiones anteriores siguen funcionando sin modificación.
@@ -55,7 +54,6 @@ El cambio grande es cómo se carga el firmware:
 | ESP32-S3 DevKit | Sin DAC. |
 | Arduino Nano ESP32 | Placa oficial de Arduino. Sin DAC. NeoPixel en otro pin. |
 | Arduino MEGA 2560 | Sin DAC. |
-| Variantes "+ ESP-NOW" | ESP32 y Nano ESP32, con radio activado. |
 
 **No soportadas actualmente:** ESP32-C3 y ESP32-C6 (arquitectura RISC-V, no están en el catálogo), y STM32 (el código existe pero no se ha probado en hardware).
 
@@ -146,11 +144,11 @@ Repite **Cargar firmware** (`tools\lv_gui.bat`). El firmware nuevo sobrescribe e
 
 ### ¿Cómo sé qué firmware tiene mi placa?
 
-Con el comando de identidad `0xEF`, que existe en todas las variantes. Responde algo como `LV,ESP32,2.1.0,-`: variante, versión del firmware y MAC (si tiene radio). Si no responde con ese formato, la placa no tiene este firmware o hay que volver a cargarlo.
+Con el comando de identidad `0xEF`, que existe en todas las variantes. Responde algo como `LV,ESP32,2.1.0,-`: variante, versión del firmware y un último campo que por ahora siempre es `-`. Si no responde con ese formato, la placa no tiene este firmware o hay que volver a cargarlo.
 
 ### ¿Necesito internet para usarlo?
 
-Solo la primera vez, para **Instalar dependencias**. Después, cargar el firmware y usar los VIs funciona sin conexión.
+Solo la primera vez, para **Instalar dependencias**. Después, cargar el firmware y usar los VIs funciona sin conexión. Con el **ZIP portable** no hace falta ni eso, porque ya trae las herramientas y el soporte de las placas con las que se armó (ver [Inicio](./Home#dos-formas-de-obtener-el-proyecto)).
 
 ---
 
@@ -266,17 +264,9 @@ LabVIEW  <──────────────    'A' 'A'            <─�
 
 Es abierto y son dos bytes: cualquier lenguaje que abra un puerto serie puede hablarlo. Las pruebas de este proyecto están escritas en Python.
 
-### ¿Qué es ESP-NOW y cómo lo uso?
-
-Comunicación directa entre placas ESP32 sin router, sin WiFi y sin configurar IPs. Se activa cargando una variante del firmware marcada **"+ ESP-NOW"** en el selector de placas.
-
-Los comandos son parte del mismo protocolo por USB: enviar a una MAC, recibir sin bloquear, y fijar el canal. Guía completa en [ESP-NOW](./ESP-NOW). Para transmitir a todas las placas a la vez se usa la MAC de difusión `FF:FF:FF:FF:FF:FF`.
-
-**Ojo:** con el radio encendido, los pines del ADC2 del ESP32 (GPIO 0, 2, 4, 12, 13, 14, 15, 25, 26, 27) no pueden leerse. El firmware devuelve `-1` en vez de un número inventado. Usa pines del ADC1 (GPIO 32 a 39) cuando trabajes con ESP-NOW.
-
 ### ¿Y WiFi/MQTT?
 
-No están en esta versión. La comunicación inalámbrica se resuelve con ESP-NOW, que es más simple, no necesita infraestructura de red y es suficiente para el caso de uso educativo.
+No están en esta versión.
 
 ### ¿Puedo controlar varias placas desde un mismo VI?
 
@@ -357,10 +347,6 @@ El UNO y el Nano tienen solo 2 KB de RAM. Revisa en el registro de **Cargar firm
 3. Evita cables largos: actúan como antena
 4. No alimentes sensores desde pines de la placa; usa una fuente estable
 5. El ADC del ESP32 **no es lineal cerca de cero** — calíbralo con dos puntos conocidos si necesitas precisión
-
-### El ADC devuelve siempre -1
-
-Estás leyendo un pin del ADC2 con el radio de ESP-NOW encendido. Cambia a un pin del ADC1 (GPIO 32 a 39).
 
 ### El servo se mueve erráticamente
 

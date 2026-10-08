@@ -18,7 +18,7 @@ Son tres ventanas, con un doble clic cada una:
 - LabVIEW 2025 Q1 o superior y el paquete LV_ESP32 instalado (ver [Inicio](./Home)).
 - Una placa de la lista de [Hardware compatible](./Hardware_compatible).
 - Un cable USB **de datos** (no solo de carga).
-- Internet **solo** la primera vez, para descargar las herramientas.
+- Internet **solo** la primera vez, para descargar las herramientas. Con el **ZIP portable** no hace falta: ya las trae (ver [Inicio](./Home#dos-formas-de-obtener-el-proyecto)).
 
 No necesitas instalar Arduino IDE, Python ni nada más: el paquete trae su propio Python y baja su propio arduino-cli, todo dentro de su carpeta. No se instala nada en tu usuario de Windows.
 
@@ -72,7 +72,7 @@ Cada familia se instala una vez: si luego quieres usar un UNO además de un ESP3
 ## Paso 4. Cargar el firmware
 
 1. En la ventana principal presiona **Cargar firmware**.
-2. Elige tu **placa**. Si tu placa tiene variante ESP-NOW, elige la que dice "+ ESP-NOW" solo si vas a usar radio (ver [ESP-NOW](./ESP-NOW)).
+2. Elige tu **placa**.
 3. Elige el **puerto**. Si no aparece, presiona **Actualizar**.
 4. Presiona **Cargar firmware**.
 
@@ -98,8 +98,7 @@ Es una ventana aparte, para saber en unos 30 segundos si **el problema es del fi
 
 1. Elige el **puerto** (con **Actualizar** si no aparece).
 2. Revisa los pines de prueba: **digital**, **analógico** y **PWM**. Vienen con valores para ESP32 (4, 34 y 13). Si usas un Arduino UNO cámbialos por los suyos (4, 14 y 9; el analógico A0 es el 14). Ver la tabla de pines en [Hardware compatible](./Hardware_compatible).
-3. **Segunda placa** es opcional y solo sirve para probar ESP-NOW entre dos placas.
-4. Presiona **Probar**.
+3. Presiona **Probar**.
 
 La ventana manda todos los comandos del [protocolo](./Comunicación-LabVIEW-ESP32) y verifica las respuestas. Si todo salió bien, lo dice al final. Además te pide mirar cosas físicas, porque eso un programa no lo puede verificar: que un LED a media luz se vea a media luz, que los NeoPixels pasen por rojo, verde y azul, que el DAC mida unos 2.6 V.
 

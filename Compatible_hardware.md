@@ -17,7 +17,6 @@ LV_ESP32 uses **one firmware** (`firmware/firmware.ino`) compiled with **arduino
 | ESP32-S3 Dev Module | In catalog | No DAC. |
 | Arduino Nano ESP32 | In catalog | Official Arduino board (ESP32-S3). No DAC. NeoPixel on a different pin. |
 | Arduino MEGA 2560 | In catalog | No DAC. |
-| ESP32 / WROVER / Nano ESP32 **+ ESP-NOW** | In catalog | Same firmware with the radio enabled. See [ESP-NOW](./ESP-NOW-English). |
 
 **Tested** means the current firmware was uploaded and **Test board** was run against real hardware. **In catalog** means the board is configured and should work, but it has not been verified on hardware yet; if you use one and it works (or fails), let us know.
 
@@ -62,10 +61,6 @@ Only the classic ESP32 (WROOM/WROVER) has a real DAC, and only on **GPIO 26** (2
 ### NeoPixel
 
 Up to **16 pixels** in a chain. Color order is GRB (WS2812B). If your strip has fewer, the extra indexes light nothing.
-
-### ESP-NOW and ADC2
-
-With the radio on ("+ ESP-NOW" variants), the ESP32's ADC2 pins cannot be read: GPIO 0, 2, 4, 12, 13, 14, 15, 25, 26 and 27. The firmware returns `-1` instead of an invalid value. Use ADC1 pins (GPIO 32 to 39).
 
 ### Memory on AVR
 

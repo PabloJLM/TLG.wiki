@@ -53,7 +53,7 @@ Reads the level of a pin. Use it for buttons, switches or digital signals.
 Reads an analog pin. The value is **always 0 to 4095**, whatever the board.
 
 - **Input:** VISA session, analog pin.
-- **Output:** value read (0–4095). Returns `-1` if the pin cannot be read (ADC2 with the ESP-NOW radio on).
+- **Output:** value read (0–4095). Returns `-1` if the command arrived incomplete.
 - **Command:** `0x05`. Reply: number as text.
 - **Note:** the ESP32 ADC is not linear near 0 V and 3.3 V. For accurate measurements, calibrate with two known points.
 
@@ -128,7 +128,6 @@ The firmware has commands that do not have a VI in the package yet, but that can
 |---|---|
 | `0xF0` Ping | Check that the board responds |
 | `0xEF` Identity | Find out which firmware and variant the board runs |
-| `0xD1` / `0xD2` / `0xD3` | ESP-NOW: send, receive and set channel. See [ESP-NOW](./ESP-NOW-English) |
 
 ---
 
@@ -147,6 +146,5 @@ The firmware has commands that do not have a VI in the package yet, but that can
 | `0x09` | I2C LCD | `LCD_I2C` |
 | `0xEF` | Identity | — |
 | `0xF0` | Ping | — |
-| `0xD1`–`0xD3` | ESP-NOW | — |
 
 To see each function in a complete VI, check the [Examples](./Examples).
