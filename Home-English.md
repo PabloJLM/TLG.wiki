@@ -1,92 +1,93 @@
 # Welcome to the **LV_ESP32** wiki
 
-Read this wiki in: [Español](./Home) | [English](./Home-English)
+[Español](./Home) | English
 
 <div align="center">
-  <img width="800" alt="Blanco_Logo-Galileo-sin-slogan" src="https://github.com/user-attachments/assets/c260e632-a7f7-4077-ad2b-2ebe3b6a005c" />
+  <img width="800" alt="Universidad Galileo" src="https://github.com/user-attachments/assets/c260e632-a7f7-4077-ad2b-2ebe3b6a005c" />
 </div>
 
 ---
 
 ## What is LV_ESP32?
-**LV_ESP32** is an educational framework designed to establish communication between **LabVIEW** and an ESP32 board.  
-It allows executing a variety of useful functions for *virtual instrumentation*, enabling interaction with digital pins, PWM, ADC, serial communication, and peripherals.
 
-Its purpose is to facilitate learning embedded systems and instrumentation panels with ESP32 using the graphical interface of **LabVIEW**.
+LV_ESP32 is an open-source educational framework that connects **LabVIEW** with **ESP32** and **Arduino** boards over USB. With it, a LabVIEW VI reads and writes digital pins, PWM, ADC, DAC, servos, NeoPixels and I2C LCD displays, and boards can also talk to each other over radio with **ESP-NOW**, without the student writing any board code.
 
----
+The hard parts (firmware, compilation, protocol) come solved, so students can focus on learning virtual instrumentation.
 
-## Main Functions
-- Digital inputs and outputs (Read/Write Digital).  
-- PWM for controlling motors, servos, or LEDs.  
-- Analog readings (ADC).  
-- Analog outputs (DAC).
+## How it works
 
----
+```
+LabVIEW  ──  VISA serial (USB, 115200)  ──  board running the LV_ESP32 firmware
+```
 
-## Advanced Functions
-- Control of NeoPixel arrays.  
-- Control of individual NeoPixels.  
-- TDMS report generation.  
-- TDMS report reading.  
-- Analog accelerometer reading (ADXL335).  
-- Function generator.  
+One firmware and one protocol for every board. The VIs are the same on an ESP32 as on an Arduino UNO; the firmware's hardware abstraction layer (`lv_hal.h`) absorbs the differences. Details in [LabVIEW ↔ Board Communication](./LabVIEW-ESP32-Communication).
 
----
+## Supported boards
+
+| Family | Boards |
+|---|---|
+| ESP32 | Dev Module (WROOM), WROVER, ESP32-S3, Arduino Nano ESP32 |
+| Arduino AVR | UNO R3, Nano, MEGA 2560 |
+| With ESP-NOW radio | "+ ESP-NOW" variants of ESP32, WROVER and Nano ESP32 |
+
+The full list, with what has and has not been tested, is in [Compatible Hardware](./Compatible_hardware).
+
+## Functions
+
+**Basic:** digital input and output, PWM, analog read (ADC) and analog output (DAC, where the board has one).
+
+**Special:** servo, I2C LCD display, NeoPixels (all at once or one by one), ADXL335 analog accelerometer, function generator and TDMS reports (generate and read).
+
+**Wireless:** send and receive messages between boards over ESP-NOW, through the same USB cable. See [ESP-NOW](./ESP-NOW-English).
 
 ## Installation
-There are 2 methods: **Online Installation** and **Local Installation**.
 
-### Online Installation
-1. Install **LabVIEW** version 2025 Q1 or higher:  
-   - [Download LabVIEW](https://www.ni.com/en/support/downloads/software-products/download.labview.html)
-2. Install **VI Package Manager (VIPM)**:  
-   - [JKI VI Package Manager](https://www.ni.com/en/support/downloads/tools-network/download.jki-vi-package-manager.html)
-3. Open **VI Package Manager (VIPM)**.
-4. Select the LabVIEW version where you want to install the package.
-5. Search for **LV_ESP32** in the search bar.
-6. Select the **LV_ESP32** package and double-click.
-7. Click **Install**.
-8. Restart your computer (optional).
-9. Verify the installation by opening an example.
+You need **LabVIEW 2025 Q1 or later** and **VI Package Manager (VIPM)**.
 
-### Local Installation
-1. Install **LabVIEW** version 2025 Q1 or higher:  
-   - [Download LabVIEW](https://www.ni.com/en/support/downloads/software-products/download.labview.html)
-2. Install **VI Package Manager (VIPM)**:  
-   - [JKI VI Package Manager](https://www.ni.com/en/support/downloads/tools-network/download.jki-vi-package-manager.html)
-3. Download the package from the GitHub repository.
-4. Open **VI Package Manager (VIPM)**.
-5. Click **File** → **Open Package File(s)**.
-6. Select the package you downloaded previously.
-7. Click **Add To Library & Install**.
-8. Restart your computer (optional).
-9. Verify the installation by opening an example.
+- [Download LabVIEW](https://www.ni.com/en/support/downloads/software-products/download.labview.html)
+- [Download JKI VI Package Manager](https://www.ni.com/en/support/downloads/tools-network/download.jki-vi-package-manager.html)
 
----
+### Online installation
+
+1. Open VIPM and select your LabVIEW version.
+2. Search for **LV_ESP32**, open the package and click **Install**.
+3. Open one of the examples to check that the installation worked.
+
+### Local installation
+
+1. Download the `.vip` package from the GitHub repository.
+2. In VIPM: **File → Open Package File(s)** and pick the downloaded file.
+3. Click **Add To Library & Install**.
+4. Open one of the examples to check that the installation worked.
+
+## Getting started (5 minutes)
+
+1. Plug the board in over USB (with a **data** cable, not a charge-only one).
+2. In the package folder, double-click `tools\lv_gui.bat`.
+3. Click **Install dependencies** (once only, needs internet).
+4. Click **Upload firmware**, choose your board and port, and upload.
+5. Open an example in LabVIEW, pick your board's VISA resource and run it.
+
+Step-by-step with screenshots, and what to do if something fails, is in [Hardware Configuration](./Hardware_Configuration).
 
 ## Documentation
-Available sections:  
-- [Compatible Hardware](./Compatible_hardware)  
-- [Hardware Configuration](./Hardware_Configuration)  
-- [LabVIEW ↔ ESP32 Communication](./LabVIEW-ESP32-Communication)  
-- [Available Functions](./Available_Functions)  
-- [Examples](./Examples)  
-- [Frequently Asked Questions (FAQ)](./FAQ)  
 
----
+| Page | Contents |
+|---|---|
+| [Compatible Hardware](./Compatible_hardware) | Boards, pins and the limits of each one |
+| [Hardware Configuration](./Hardware_Configuration) | Install dependencies, upload firmware and test the board |
+| [LabVIEW ↔ Board Communication](./LabVIEW-ESP32-Communication) | The serial protocol, command by command |
+| [Available Functions](./Available_Functions) | The package VIs and what each one does |
+| [ESP-NOW](./ESP-NOW-English) | Wireless communication between boards |
+| [Examples](./Examples) | Basic and advanced examples |
+| [Frequently Asked Questions (FAQ)](./FAQ_English) | Questions and troubleshooting |
 
 ## Authorship
-- **Pablo Jose Lopez Mazariegos**  
-  Responsible for the design, development, and primary programming in LabVIEW and ESP32.  
 
-- **Eng. Amílcar Veliz**  
-  Contributor to technical documentation and the design of LabVIEW diagrams.  
-
-- **Universidad Galileo**  
-  Institution that provided academic support and resources for the development of this framework.  
-
----
+- **Pablo José López Mazariegos** — design, development and main programming in LabVIEW and firmware. Tesla Lab, Universidad Galileo.
+- **Eng. Amílcar Veliz** — contributor to the technical documentation and to the design of the LabVIEW diagrams.
+- **Universidad Galileo** — academic support and resources for the development of this framework.
 
 ## License
-This project is distributed under the **MIT License**, allowing its use, modification, and distribution for educational and personal purposes, provided that credit is maintained to the original authors.  
+
+Distributed under the **MIT License**: free to use, modify and distribute for educational, personal or commercial purposes, as long as credit to the original authors is kept.

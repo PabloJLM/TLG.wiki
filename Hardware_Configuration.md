@@ -1,208 +1,170 @@
 # Hardware Configuration
 
-Once you have installed the LV_ESP32 package and verified that the control and programming palettes appear in LabVIEW, it's time to configure your ESP32 board so it can communicate properly with the framework.
+[Español](./Configuración-de-Hardware)
+
+This page takes your board from "fresh out of the box" to "ready to use from LabVIEW". Everything is done with graphical windows: **you do not need to open a terminal or PowerShell**.
+
+There are two windows, one double-click each:
+
+| What you want to do | File in `tools\` | When |
+|---|---|---|
+| Install dependencies and upload the firmware | `lv_gui.bat` | The first time, and whenever you change board |
+| Check that the board responds | `lv_probe_gui.bat` | After uploading the firmware, or when something fails |
 
 ---
 
-## Prerequisites
+## Requirements
 
-Before starting, make sure you have:
-- ✅ LabVIEW 2025 Q1 or higher installed
-- ✅ LV_ESP32 package installed via VIPM
-- ✅ Compatible ESP32 board (recommended: ESP32-WROOM or ESP32-WROVER)
-- ✅ USB data cable (not charge-only)
-- ✅ USB-Serial drivers installed (usually installed automatically)
+- LabVIEW 2025 Q1 or later and the LV_ESP32 package installed (see [Home](./Home-English)).
+- A board from the [Compatible Hardware](./Compatible_hardware) list.
+- A **data** USB cable (not charge-only).
+- Internet **only** the first time, to download the tools.
 
----
-
-## Hardware Configuration Steps
-
-### Step 1: Connect the ESP32 Board
-
-Connect your ESP32 board to your computer using a USB cable. Make sure the cable is for **data and charging**, not just charging.
-
-<p align="center">
-  <img alt="ESP32 connected via USB" src="https://github.com/user-attachments/assets/af2238cd-bb8e-4fad-bbd9-dfdfa72c4a73" />
-</p>
-
-> 💡 **Tip**: If this is the first time connecting the board, Windows may take a few seconds to install drivers automatically.
+You do not need Arduino IDE, Python or anything else: the package ships its own Python and downloads its own arduino-cli, all inside its folder. Nothing is installed in your Windows user profile.
 
 ---
 
-### Step 2: Open LabVIEW
+## Step 1. Plug in the board
 
-Launch LabVIEW and wait for the main interface to fully load.
+Connect the board over USB. Windows takes a few seconds to recognize it the first time.
 
-<p align="center">
-  <img width="833" height="553" alt="LabVIEW main screen" src="https://github.com/user-attachments/assets/8b67b05a-dc64-42c6-b086-9db374ef0510" />
-</p>
+If the board does not show up later in the port list, the USB-serial chip driver is probably missing. See [USB drivers](./Compatible_hardware).
 
 ---
 
-### Step 3: Access the Tools Menu
+## Step 2. Open the configuration window
 
-In the LabVIEW top menu bar, click on **Tools**.
+In the package folder (the one containing `Config`, `firmware` and `tools`), double-click:
 
-<p align="center">
-  <img width="832" height="544" alt="Tools menu in LabVIEW" src="https://github.com/user-attachments/assets/e1841419-fc02-4c17-a30f-aacd21b41dc5" />
-</p>
+```
+tools\lv_gui.bat
+```
 
----
+A window with two buttons appears: **Instalar dependencias** (Install dependencies) and **Cargar firmware** (Upload firmware). The interface text is in Spanish.
 
-### Step 4: Navigate to LV_ESP32 Configuration
-
-Within the **Tools** menu, locate and select:
-1. **Config**
-2. Then select **Firmware_V2**
-
-This will open the firmware installation tool for your ESP32.
+If Windows blocks the file, shows "Windows protected your PC", or the window closes on its own, see [.bat files do not run](./FAQ_English#bat-files-do-not-run).
 
 ---
 
-### Step 5: Firmware Installation Window
+## Step 3. Install dependencies (once)
 
-The main LV_ESP32 firmware configuration window will open.
+1. Click **Instalar dependencias**.
+2. Pick your **board** in the list.
+3. Click **Instalar dependencias** again to start.
 
-<p align="center">
-  <img width="1037" height="590" alt="Firmware installation window" src="https://github.com/user-attachments/assets/8b5fb8eb-8b54-4bad-9e92-016cb7ed6c82" />
-</p>
+The window downloads and sets up, inside the project folder:
 
----
+| What | Approximate size |
+|---|---|
+| arduino-cli (pinned version 1.3.1, hash-verified) | 35 MB |
+| ESP32 board support (if you picked an ESP32) | ~1 GB |
+| Arduino AVR board support (if you picked UNO, Nano or MEGA) | ~200 MB |
+| Libraries: Adafruit NeoPixel, ESP32Servo or Servo, LiquidCrystal I2C | a few MB |
 
-### Step 6: Select the COM Port
+It takes **5 to 15 minutes** for ESP32 and much less for AVR. The progress bar and log update live. When it finishes it says the environment is ready for your board.
 
-In the COM port selector, identify and select the port to which your ESP32 board is connected.
+**Ver estado** (Check status) shows what is missing without downloading anything. Use it if you are not sure whether you already installed.
 
-<p align="center">
-  <img width="469" height="246" alt="COM port selector" src="https://github.com/user-attachments/assets/759c3a4c-a512-4e80-b5b6-1c40d496541b" />
-</p>
-
-> ⚠️ **Important**: You must select the port **before** starting the firmware installation.
-
-**How to identify the correct port?**
-- On Windows, it usually appears as `COM3`, `COM4`, etc.
-- If you're unsure, disconnect the ESP32, observe the available ports, reconnect it, and note which new port appears.
+Each family is installed once: if you later want to use a UNO as well as an ESP32, repeat this step choosing the UNO. The ESP32 install is untouched.
 
 ---
 
-### Step 7: Start Installation
+## Step 4. Upload the firmware
 
-Once you've selected the correct port:
-1. Press the **Upload Firmware** button (or use **Ctrl+R** to run the VI)
+1. In the main window click **Cargar firmware**.
+2. Pick your **board**. If your board has an ESP-NOW variant, pick the one that says "+ ESP-NOW" only if you will use the radio (see [ESP-NOW](./ESP-NOW-English)).
+3. Pick the **port**. If it does not show up, click **Actualizar** (Refresh).
+4. Click **Cargar firmware**.
 
-<p align="center">
-  <img width="1041" height="600" alt="Upload firmware button" src="https://github.com/user-attachments/assets/af8d502a-16d4-4567-82a6-f4ad4a391d61" />
-</p>
+The program compiles and uploads the firmware. It takes from 30 seconds to a couple of minutes, depending on the board and whether it is the first compile. When it finishes, the window sends a PING to the board and confirms it answered.
 
----
+**How do I know which port is mine?** On Windows it shows as `COM3`, `COM4`, etc. If there are several, unplug the board, click **Actualizar** and see which one disappears.
 
-### Step 8: Installation Process
+**Close beforehand** any program that may have the port open: Arduino IDE, serial monitors, and running LabVIEW VIs.
 
-During installation, a **command prompt (CMD)** window will open.
-
-> ✅ **This is completely normal and safe**. LabVIEW uses `System Exec.vi` to execute Windows commands necessary to flash the firmware onto the ESP32.
-
-**Do not close this window**; it will close automatically when finished.
+Uploading the firmware is safe to repeat. There is nothing to erase first.
 
 ---
 
-### Step 9: Monitor Progress
+## Step 5. Test the board
 
-Wait for the upload process to complete. In the interface you'll see:
-- 📊 A progress bar
-- 💡 "Installing" indicator lit
-- 📝 Real-time status messages
+Double-click:
 
-<p align="center">
-  <img width="1029" height="584" alt="Installation progress" src="https://github.com/user-attachments/assets/817aa38d-8704-49d8-a4a6-5af92a279cb4" />
-</p>
+```
+tools\lv_probe_gui.bat
+```
 
-⏱️ **Estimated time**: 30-60 seconds depending on your computer.
+This is a separate window that tells you in about 30 seconds whether **the problem is the firmware or the VI**.
+
+1. Pick the **port** (use **Actualizar** if it does not appear).
+2. Check the test pins: **digital**, **analog** and **PWM**. They default to ESP32 values (4, 34 and 13). With an Arduino UNO change them to its own (4, 14 and 9; analog A0 is pin 14). See the pin table in [Compatible Hardware](./Compatible_hardware).
+3. **Segunda placa** (Second board) is optional and only used to test ESP-NOW between two boards.
+4. Click **Probar** (Test).
+
+The window sends every command of the [protocol](./LabVIEW-ESP32-Communication) and checks the replies. If everything went well, it says so at the end. It also asks you to look at physical things, because a program cannot verify those: that an LED at half power looks half-lit, that the NeoPixels go through red, green and blue, that the DAC measures about 2.6 V.
+
+Result that is **not an error**:
+
+- On an Arduino UNO, Nano, MEGA or ESP32-S3 the **DAC command answers `XX`** and the test counts it as correct: those boards have no DAC.
+
+If **Probar** fails, the most useful thing is to copy the log and share it when asking for help (see the [FAQ](./FAQ_English)).
 
 ---
 
-### Step 10: Verify Installation
+## Step 6. Use the board from LabVIEW
 
-Once the firmware upload is complete, it's time to verify everything works correctly.
+1. Open a package example (for instance `Digital I_O.vi`).
+2. In the **VISA resource** control, pick your board's port.
+3. Run the VI.
 
-#### Open the Test Tool
+Always use the VISA resource dropdown, not a hand-typed COM name: Windows can change the number when you replug the USB.
 
-1. Go to **Tools → Config → Test_Firmware**
-2. Select the same COM port you used for installation
-3. Press **Start**
+The examples are explained in [Examples](./Examples) and each VI in [Available Functions](./Available_Functions).
 
-<p align="center">
-  <img width="823" height="546" alt="Test Firmware" src="https://github.com/user-attachments/assets/299527f4-4e97-4a48-b33f-049172e5b083" />
-</p>
+---
 
-#### Expected Results
+## Optional: open the window from LabVIEW
 
-If the firmware was installed correctly:
-- ✅ An indicator will light up
-- ✅ A message with a summary of performed tests will appear
+If you prefer to stay in LabVIEW, you can launch the same window with your own VI that calls `System Exec.vi`:
 
-> 📝 **Note about WiFi**: In version 2.0.0.1 (January 2026), the WiFi function is **disabled** due to compiler issues. It is **normal** for the **"Online Mode"** indicator not to light up.
+- **command line**: the full path to `tools\lv_gui.bat` **in quotes** (the path usually has spaces).
+- **wait until completion**: `FALSE`, so the VI does not sit waiting.
+- **working directory**: leave it **unwired**. An empty string causes error 267.
+
+For the test window, the same with `tools\lv_probe_gui.bat`.
+
+---
+
+## Optional: use the console
+
+The graphical interface is just one face of the same functions; the console does the same and is handy for automating or diagnosing. From the package root folder:
+
+```
+Config\python\python.exe tools\lv_setup.py doctor --board esp32_wrover
+Config\python\python.exe tools\lv_setup.py boards
+Config\python\python.exe tools\lv_setup.py ports
+Config\python\python.exe tools\lv_setup.py deps  --board esp32_wrover
+Config\python\python.exe tools\lv_setup.py flash --board esp32_wrover --port COM5
+Config\python\python.exe tools\lv_probe.py --port COM5
+```
+
+`boards` lists the valid names for `--board`. Students do not need any of this.
 
 ---
 
 ## Troubleshooting
 
-### ❌ COM Port Not Detected
+Full causes and fixes are in the [FAQ](./FAQ_English). The most common:
 
-**Possible causes and solutions**:
-- **Drivers not installed**: Download and install CH340 or CP2102 drivers depending on your board's chip
-  - [CH340 Driver](https://sparks.gogo.co.nz/ch340.html)
-  - [CP2102 Driver](https://www.silabs.com/developers/usb-to-uart-bridge-vcp-drivers)
-- **Defective cable**: Try another USB data cable
-- **Damaged USB port**: Try connecting to another USB port on your computer
-
-### ❌ Firmware Upload Error
-
-**Solutions**:
-1. **Close any program** that may be using the serial port (Arduino IDE, PuTTY, serial monitor, etc.)
-2. **Disconnect and reconnect** the ESP32
-3. **Press the BOOT button** on the board while uploading firmware (only if the problem persists)
-4. Verify you selected the **correct port**
-
-### ❌ Firmware Test Fails
-
-**Diagnostic steps**:
-1. **Disconnect** the ESP32 from USB
-2. Wait 5 seconds
-3. **Reconnect** the ESP32
-4. **Run again** the `Test_Firmware` VI
-5. If the problem persists:
-   - **Universidad Galileo students**: Contact your instructor
-   - **Other users**: Email pablo.lopezmazariegos@galileo.edu
-
-### ❌ Communication Timeout
-
-**Verify**:
-- ✅ Baud rate configured at **115200** (default value)
-- ✅ USB cable in good condition and fully inserted
-- ✅ No nearby electromagnetic interference
-- ✅ ESP32 has sufficient power (power LED should be on)
+| Symptom | What to do |
+|---|---|
+| The `.bat` does not open or closes immediately | [.bat files do not run](./FAQ_English#bat-files-do-not-run) |
+| No port shows up | Data cable, another USB port, CH340 or CP2102 driver |
+| "Upload failed" / "Failed to connect" | Close programs using the port, change cable, and on some ESP32 boards hold **BOOT** when the upload starts |
+| "arduino-cli missing" or "core missing" | Run **Instalar dependencias** and let it finish |
+| Uploads fine but the board does not respond | Replug the USB and run **Probar** |
+| A VI takes several seconds to respond | Almost always the VISA Read **byte count**. See the [FAQ](./FAQ_English#a-vi-takes-several-seconds-to-respond) |
 
 ---
 
-## Next Steps
-
-Once you've successfully configured your hardware, we recommend:
-
-1. 📚 **Explore examples**: [Go to Examples](./Examples)
-2. 🔧 **Review functions**: [Available Functions](./Available_Functions)
-3. 📡 **Understand the protocol**: [LabVIEW ↔ ESP32 Communication](./LabVIEW-ESP32-Communication)
-4. ❓ **Check FAQs**: [Frequently Asked Questions (FAQ)](./FAQ)
-
----
-
-## Need Additional Help?
-
-- 📧 **Technical support**: pablo.lopezmazariegos@galileo.edu
-- 🎓 **UG Students**: Consult with your instructor
-- 🐛 **Report bugs**: [GitHub Issues](../../issues)
-- 📖 **Complete documentation**: [View Wiki](../../wiki)
-
----
-
-Congratulations! Your ESP32 is ready to start working with LabVIEW. 🎉
+Next step: [Examples](./Examples).

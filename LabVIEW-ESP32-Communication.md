@@ -1,248 +1,252 @@
-# LabVIEW ↔ ESP32 Communication (Serial USB Protocol)
+# LabVIEW ↔ Board Communication (serial protocol)
 
-The ESP32 communicates with LabVIEW via **USB (Serial)** using a **command-based protocol**.  
-Each instruction sent from LabVIEW corresponds to an operation on the ESP32, and the response indicates the result.  
+[Español](./Comunicación-LabVIEW-ESP32)
 
----
+LabVIEW talks to the board over **USB as a serial port (VISA)**, using a very simple binary protocol: one command byte, its parameters, and a short reply. It is **the same protocol for every board** (ESP32, Arduino UNO/Nano/MEGA…): the firmware hides the hardware differences.
 
-## Connection Parameters
-
-| Parameter        | Value       |
-|------------------|-------------|
-| Baud rate        | **115200**  |
-| Data bits        | 8           |
-| Parity           | None        |
-| Stop bits        | 1           |
-| Flow control     | None        |
+It is open and minimal, so any language that can open a serial port can speak it. The project's tests (`tools/lv_probe.py`) are written in Python.
 
 ---
 
-## Protocol Format
+## Connection parameters
 
-- The **first byte** received defines the instruction.  
-- Depending on the instruction, additional bytes (parameters) may follow.  
-- For some functions, the ESP32 responds with:  
-  - **'A'** → successful operation  
-  - **'X'** → error  
-  - A value or sequence of bytes (e.g., ADC reading).  
-
----
-
-## Supported Instructions
-
-| Code (hex) | Description | Parameters sent | ESP32 Response |
-|------------|-------------|-----------------|----------------|
-| `0x01` | Digital write | `pin`, `val (0/1)` | `'A'` |
-| `0x02` | Digital read | `pin`, `dummy` | `'0'` or `'1'` |
-| `0x03` | Set RGB color on all NeoPixels | `R`, `G`, `B` | `'A'` |
-| `0x04` | Set RGB color on a specific NeoPixel | `index`, `R`, `G`, `B` | `'A'` or `'X'` |
-| `0x05` | Analog read (ADC) | `pin` | 2 bytes (`MSB`, `LSB`) |
-| `0x06` | Analog write DAC (pins 25 or 26) | `pin`, `val (0–255)` | `'A'` or `'X'` |
-| `0x07` | Hardware PWM (LEDC) | `pin`, `duty (0–255)` | `'A'` |
-| `0x08` | Servo control (0-210 degrees) | `pin`, `angle (0–210)` | none |
-| `0x09` | LCD I2C write | `address`, `col`, `row`, `text\n` | `'A'` |
-| `0xF0` | Ping / keep-alive | — | `'A'` |
+| Parameter | Value |
+|---|---|
+| Speed | **115200** baud |
+| Data bits | 8 |
+| Parity | None |
+| Stop bits | 1 |
+| Flow control | None |
 
 ---
 
-## Instruction Details
+## General rules
 
-### 0x01 - Digital Write
-Configures a pin as output and sets its state.
+- The **first byte** is the command. Its parameters follow, in the fixed number given by the table.
+- The reply is **exactly 2 bytes**, except in three cases listed below.
+  - Writes: `'A'` `'A'` (ok) or `'X'` `'X'` (error).
+  - Digital reads: `'A'` and then the value.
+- **`XX` means error or "this board cannot do that"**: parameter out of range, unknown command, DAC on a board without DAC, or parameters that did not arrive in time.
+- Parameters must arrive within **200 ms** of each other. Otherwise the firmware answers `XX` and discards the command.
+- An unknown command answers `XX`.
+- The package VIs always do the same sequence: **flush buffer → write N bytes → read 2 bytes**.
 
-**Bytes sent**:
-1. `0x01` (instruction)
-2. Pin number (0-39)
-3. Value: `0` = LOW, `1` = HIGH
+### The three replies that are not 2 bytes
 
-**Response**: `'A'`
-
----
-
-### 0x02 - Digital Read
-Configures a pin as input and reads its state.
-
-**Bytes sent**:
-1. `0x02` (instruction)
-2. Pin number (0-39)
-3. Dummy byte (ignored)
-
-**Response**: `'0'` (LOW) or `'1'` (HIGH)
+| Command | Reply |
+|---|---|
+| `0x05` analog read | ASCII text, variable length, ending in a line break |
+| `0xEF` identity | A line of text |
+| `0xD2` ESP-NOW receive | A line of text |
 
 ---
 
-### 0x03 - NeoPixel All
-Sets the same RGB color for all NeoPixel LEDs.
+## Command table
 
-**Bytes sent**:
-1. `0x03` (instruction)
-2. Red (0-255)
-3. Green (0-255)
-4. Blue (0-255)
+| Code | Function | Parameters | Reply |
+|---|---|---|---|
+| `0x01` | Digital write | `pin`, `value` (0/1) | `AA` |
+| `0x02` | Digital read | `pin`, `dummy` | `A` + `'0'` or `'1'` |
+| `0x03` | NeoPixel, all | `R`, `G`, `B` | `AA` |
+| `0x04` | NeoPixel, one | `index`, `R`, `G`, `B` | `AA` or `XX` |
+| `0x05` | Analog read (ADC) | `pin` | `"0".."4095"` + line break |
+| `0x06` | DAC | `pin`, `value` (0–255) | `AA` or `XX` |
+| `0x07` | PWM | `pin`, `duty` (0–255) | `AA` |
+| `0x08` | Servo | `pin`, `angle` (0–210) | `AA` |
+| `0x09` | I2C LCD | `address`, `col`, `row`, `length`, `text…` | `AA` |
+| `0xEF` | Identity | none | `LV,<variant>,<version>,<mac>` |
+| `0xF0` | Ping | none | `AA` |
+| `0xD1` | ESP-NOW send | `mac`(6), `length`, `data…` | `AA` or `XX` |
+| `0xD2` | ESP-NOW receive | none | `<mac>,<data>` or `-` |
+| `0xD3` | ESP-NOW channel | `channel` (1–13) | `AA` or `XX` |
 
-**Response**: `'A'`
-
-**Note**: Pin and number of LEDs are predefined in firmware (pin 25, 3 LEDs).
-
----
-
-### 0x04 - NeoPixel Individual
-Sets the RGB color of a specific LED in the array.
-
-**Bytes sent**:
-1. `0x04` (instruction)
-2. LED index (0-2)
-3. Red (0-255)
-4. Green (0-255)
-5. Blue (0-255)
-
-**Response**: 
-- `'A'` if index is valid (0-2)
-- `'X'` if index is out of range
+Commands `0xD1`, `0xD2` and `0xD3` only exist in the "+ ESP-NOW" firmware variants. On the others they answer `XX`.
 
 ---
 
-### 0x05 - Analog Read
-Reads an analog value from the ADC (12 bits).
+## Each command in detail
 
-**Bytes sent**:
-1. `0x05` (instruction)
-2. ADC pin number
+### 0x01 · Digital write
 
-**Response**: 2 bytes
-- Byte 1: MSB (bits 11-8)
-- Byte 2: LSB (bits 7-0)
-- Combined value: 0-4095
+Sets the pin as an output and assigns a level.
 
----
-
-### 0x06 - DAC Write
-Writes an analog value to DAC pins (pins 25 or 26 only).
-
-**Bytes sent**:
-1. `0x06` (instruction)
-2. Pin number (25 or 26)
-3. Value (0-255)
-
-**Response**: 
-- `'A'` if pin is 25 or 26
-- `'X'` if pin is invalid
-
----
-
-### 0x07 - PWM Write
-Generates a PWM signal with specified duty cycle.
-
-**Bytes sent**:
-1. `0x07` (instruction)
-2. Pin number
-3. Duty cycle (0-255)
-
-**Response**: `'A'`
-
-**Configuration**: 1000 Hz frequency, 8-bit resolution, LEDC channel 0.
-
----
-
-### 0x08 - Servo Control
-Controls the position of a servomotor.
-
-**Bytes sent**:
-1. `0x08` (instruction)
-2. Pin number
-3. Angle (0-210 degrees)
-
-**Response**: none
-
-**Note**: Angle is automatically limited to 210° maximum. Pulse range: 500-2400 µs.
-
----
-
-### 0x09 - LCD I2C Write
-Writes text to an I2C LCD display.
-
-**Bytes sent**:
-1. `0x09` (instruction)
-2. I2C address (typically 0x27 or 0x3F)
-3. Starting column (0-15)
-4. Starting row (0-1)
-5. Text (terminated with `\n`)
-
-**Response**: `'A'`
-
-**Note**: LCD is automatically initialized as 16x2. Column and row values are limited to safe ranges.
-
----
-
-### 0xF0 - Ping
-Verifies that the connection is active.
-
-**Bytes sent**:
-1. `0xF0` (instruction)
-
-**Response**: `'A'`
-
----
-
-## Communication Examples
-
-### Example 1: Write pin 2 HIGH
 ```
-LabVIEW sends:  0x01 0x02 0x01
-ESP32 responds: 'A'
+send:  01 [pin] [value]        value: 0 = LOW, anything else = HIGH
+reply: 'A' 'A'
 ```
 
-### Example 2: Read pin 4
+### 0x02 · Digital read
+
+Sets the pin as an input and reads its level. The third byte (`dummy`) is ignored but **must be sent**: the command always carries two parameters.
+
 ```
-LabVIEW sends:  0x02 0x04 0x00
-ESP32 responds: '0' or '1'
+send:  02 [pin] [dummy]
+reply: 'A' '0'     (LOW)
+       'A' '1'     (HIGH)
 ```
 
-### Example 3: Read ADC from pin 34
+The characters are ASCII (`0x30` and `0x31`), not the numbers 0 and 1.
+
+### 0x03 · NeoPixel, all
+
+Same RGB color for every pixel (up to 16).
+
 ```
-LabVIEW sends:  0x05 0x22 (34 in decimal)
-ESP32 responds: 0x0F 0xA0 (example: 4000 in decimal)
+send:  03 [R] [G] [B]
+reply: 'A' 'A'
 ```
 
-### Example 4: Control servo on pin 18 to 90 degrees
+### 0x04 · NeoPixel, one
+
+Changes only the given pixel. The others keep their color.
+
 ```
-LabVIEW sends:  0x08 0x12 0x5A (18, 90 in decimal)
-ESP32 responds: (no response)
+send:  04 [index] [R] [G] [B]
+reply: 'A' 'A'    if index < 16
+       'X' 'X'    if the index is out of range
 ```
 
-### Example 5: Turn all NeoPixels red
+Color order is GRB (WS2812B); the firmware already converts, you send RGB. The data pin depends on the board (see [Compatible Hardware](./Compatible_hardware)).
+
+### 0x05 · Analog read
+
+Always returns a value from **0 to 4095**, whatever the board. On an Arduino UNO the ADC is 10-bit and the firmware scales the value.
+
 ```
-LabVIEW sends:  0x03 0xFF 0x00 0x00
-ESP32 responds: 'A'
+send:  05 [pin]
+reply: "2048" + line break          (ASCII text, variable length)
+       "-1"   + line break          the pin cannot be read right now
+```
+
+It answers `-1` in the ESP-NOW variants when the pin belongs to ADC2 and the radio is on.
+
+It is the only read whose reply has no fixed length. That is why the analog read VI reads up to the line break instead of counting 2 bytes.
+
+### 0x06 · DAC
+
+Real analog output. Only on the classic ESP32 (WROOM/WROVER) and only on **GPIO 26**.
+
+```
+send:  06 [pin] [value]
+reply: 'A' 'A'    classic ESP32, pin 26
+       'X' 'X'    any other pin, or a board without DAC
+```
+
+### 0x07 · PWM
+
+8-bit PWM signal. On ESP32 it is hardware at 1000 Hz with one channel per pin; on AVR it uses `analogWrite` and the pin must be a `~` pin.
+
+```
+send:  07 [pin] [duty]          duty: 0 = off, 255 = 100 %
+reply: 'A' 'A'
+```
+
+### 0x08 · Servo
+
+Positions a servo with a 500–2400 µs pulse. The angle is capped at 210°.
+
+```
+send:  08 [pin] [angle]
+reply: 'A' 'A'
+```
+
+The firmware remembers the servo pin: if you change pin, it releases the previous one and attaches to the new one.
+
+### 0x09 · I2C LCD
+
+Writes text to a 16×2 display. The text is **length-prefixed** (it does not end in a line break).
+
+```
+send:  09 [address] [col] [row] [length] [text…]
+reply: 'A' 'A'
+```
+
+- `address`: the I2C address, usually `0x27` or `0x3F`.
+- `col` is capped to 0–15, `row` to 0–1 and `length` to a maximum of 16 characters.
+- The display initializes itself the first time an address is used and the backlight turns on.
+
+### 0xEF · Identity
+
+Asks the board which firmware it runs. It exists in every variant.
+
+```
+send:  EF
+reply: "LV,ESP32,2.1.0,-"                        ESP32 board without radio
+       "LV,AVR,2.1.0,-"                          Arduino UNO/Nano/MEGA
+       "LV,ESP32-ESPNOW,2.1.0,AA:BB:CC:DD:EE:FF" ESP32 with ESP-NOW
+```
+
+Fields are: `LV`, variant, firmware version and MAC (or `-` if the variant has no radio). It lets LabVIEW or the interface know what it is talking to.
+
+### 0xF0 · Ping
+
+```
+send:  F0
+reply: 'A' 'A'
 ```
 
 ---
 
-## Important Notes
+## ESP-NOW commands
 
-- The protocol is **extensible**: new instructions can be added as needed.  
-- Always use a **timeout in LabVIEW** to prevent blocking if no response is received.  
-- Instructions that don't return a response (like servo) execute asynchronously.
-- The ESP32 waits to receive all necessary bytes before executing the instruction.
-- Out-of-range values are limited or generate errors depending on the function.
+Only in the "+ ESP-NOW" variants. Usage details are in [ESP-NOW](./ESP-NOW-English); here is the wire format.
+
+### 0xD1 · Send
+
+```
+send:  D1 [mac0..mac5] [length] [data…]       length ≤ 200
+reply: 'A' 'A'    message handed to the radio
+       'X' 'X'    length > 200, incomplete parameters or the send failed
+```
+
+To send to **all** boards at once, use the broadcast MAC `FF:FF:FF:FF:FF:FF`. There is no separate broadcast command. The first time you send to a MAC, the firmware registers it by itself.
+
+### 0xD2 · Receive
+
+Does not block: it always answers immediately.
+
+```
+send:  D2
+reply: "AA:BB:CC:DD:EE:FF,hello" + line break    a message was queued
+       "-" + line break                           nothing waiting
+```
+
+The queue holds up to 6 messages. Line breaks inside the data are replaced by spaces so the message stays a single line.
+
+### 0xD3 · Radio channel
+
+```
+send:  D3 [channel]               channel: 1 to 13
+reply: 'A' 'A' or 'X' 'X'
+```
+
+Two boards only see each other if they are on the **same channel**.
 
 ---
 
-## Communication Flow Diagram
+## Examples on the wire
 
-```
-[LabVIEW] --> [Byte 0: Instruction] --> [ESP32]
-          --> [Byte 1-N: Parameters] --> [ESP32]
-          
-[ESP32] --> [Process instruction]
-        --> [Execute action]
-        --> [Send response (if applicable)] --> [LabVIEW]
-```
+| You want to… | LabVIEW sends | The board replies |
+|---|---|---|
+| Pin 2 HIGH | `01 02 01` | `AA` |
+| Read pin 4 | `02 04 00` | `A1` (if HIGH) |
+| Read the ADC on pin 34 | `05 22` | `2048` + line break |
+| Servo on pin 18 to 90° | `08 12 5A` | `AA` |
+| PWM on pin 13 at 50 % | `07 0D 80` | `AA` |
+| All NeoPixels red | `03 FF 00 00` | `AA` |
+| Write "Hola" on the LCD (0x27), column 0, row 0 | `09 27 00 00 04 48 6F 6C 61` | `AA` |
+| Ask identity | `EF` | `LV,ESP32,2.1.0,-` |
+| Ping | `F0` | `AA` |
+| Send "hi" over ESP-NOW to everyone | `D1 FF FF FF FF FF FF 02 68 69` | `AA` |
+
+You can see the protocol in action with the **Protocol Debug.vi** example (see [Examples](./Examples)).
 
 ---
 
-## Error Handling
+## Notes for writing your own VIs
 
-- **No response**: Check serial connection, adequate timeout (recommended: 1000 ms).
-- **Response 'X'**: Parameter out of range (e.g., invalid DAC pin, invalid NeoPixel index).
-- **Incorrect values**: Verify the order and number of bytes sent.
+- Always use a VISA **timeout** (1000 ms minimum) so you do not hang when there is no reply.
+- The **VISA Read** must ask for exactly the bytes the board will send: **2** for almost every command. If you ask for more, the VI waits until the timeout expires. This is the most common reason a VI takes several seconds. See the [FAQ](./FAQ_English#a-vi-takes-several-seconds-to-respond).
+- **Flush** the buffer before each write.
+- The board processes **one command at a time**. Reads are sequential, not simultaneous.
+- To add your own command, add a `case` to `firmware.ino` with a free code and a VI that calls it. The rest of the protocol is untouched.

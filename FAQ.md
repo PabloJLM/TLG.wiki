@@ -1,5 +1,7 @@
 # Preguntas Frecuentes (FAQ)
 
+[English](./FAQ_English)
+
 Esta sección responde las preguntas más comunes sobre el framework LV_ESP32.
 
 ---
@@ -37,19 +39,19 @@ El cambio grande es cómo se carga el firmware:
 
 ### ¿Qué placas son compatibles?
 
-**Probadas y recomendadas:**
+**Probadas con el firmware actual:**
 
 | Placa | Notas |
 |---|---|
-| ESP32 Dev Module (WROOM) | Referencia. Todo funciona. |
-| ESP32-WROVER | Todo funciona. |
+| ESP32-WROVER | Todo funciona. Placa principal de las demos. |
 | Arduino UNO R3 | Sin DAC. |
-| Arduino Nano | Sin DAC. Bootloader viejo. |
 
-**Disponibles en el catálogo:**
+**Disponibles en el catálogo (configuradas, sin verificar en hardware todavía):**
 
 | Placa | Notas |
 |---|---|
+| ESP32 Dev Module (WROOM) | Placa base del catálogo. Funcionaba completa con el firmware v2. |
+| Arduino Nano | Sin DAC. Bootloader viejo. |
 | ESP32-S3 DevKit | Sin DAC. |
 | Arduino Nano ESP32 | Placa oficial de Arduino. Sin DAC. NeoPixel en otro pin. |
 | Arduino MEGA 2560 | Sin DAC. |
@@ -88,6 +90,12 @@ Normalmente no: Windows 10/11 los instala solo. Si la placa no aparece en la lis
 - **CH340**: para placas con chip CH340G/CH340C — [descargar](https://sparks.gogo.co.nz/ch340.html)
 - **CP2102**: para placas con chip CP2102 — [descargar](https://www.silabs.com/developers/usb-to-uart-bridge-vcp-drivers)
 
+### ¿Puedo usar otra placa ESP32 (ESP32-CAM, M5Stack, TTGO…)?
+
+Quizá, pero no está validada. Si la placa usa el mismo soporte `esp32:esp32` que ya instalas, basta agregar una entrada al catálogo de placas (ver [¿Cómo agrego una placa nueva?](#cómo-agrego-una-placa-nueva)); el firmware y los VIs no cambian. Placas con periféricos propios pueden compartir pines con funciones del firmware.
+
+Las placas ESP32-C3 y ESP32-C6 son de otra arquitectura (RISC-V) y no están en el catálogo.
+
 ---
 
 ## Software
@@ -110,12 +118,12 @@ No. Todo se maneja desde LabVIEW con VIs gráficos.
 
 ### ¿Cómo cargo el firmware?
 
-Desde LabVIEW, con el botón que abre la interfaz de configuración. Se abre una ventana con dos opciones:
+Con doble clic en `tools\lv_gui.bat` (también se puede lanzar desde un VI propio, ver [Configuración de Hardware](./Configuración-de-Hardware#opcional-abrir-la-ventana-desde-labview)). Se abre una ventana con dos opciones:
 
 1. **Instalar dependencias** — se hace una sola vez, necesita internet. Descarga arduino-cli y el soporte de tu placa.
 2. **Cargar firmware** — seleccionas placa y puerto, y presionas el botón.
 
-Hay una segunda ventana, **Probar tarjeta**, que manda todos los comandos del protocolo a la placa y verifica las respuestas. Sirve para saber en 30 segundos si un problema es del firmware o del VI.
+Hay una segunda ventana aparte, `tools\lv_probe_gui.bat` (**Probar tarjeta**), que manda todos los comandos del protocolo a la placa y verifica las respuestas. Sirve para saber en 30 segundos si un problema es del firmware o del VI.
 
 ### ¿Cuánto tarda la primera instalación?
 
@@ -124,6 +132,49 @@ De 5 a 15 minutos. El soporte de ESP32 pesa cerca de 1 GB. El de Arduino AVR es 
 ### ¿Puedo modificar el firmware?
 
 Sí, es open source. Pero ten en cuenta que modificarlo puede romper la compatibilidad con los VIs, y conviene guardar un respaldo del original antes.
+
+### ¿Cómo actualizo el firmware?
+
+Repite **Cargar firmware** (`tools\lv_gui.bat`). El firmware nuevo sobrescribe el anterior; no hay que borrar nada antes.
+
+### ¿Qué hago cuando cambio de placa?
+
+1. Si es la primera vez que usas esa **familia** (por ejemplo, un UNO después de haber usado solo ESP32), corre **Instalar dependencias** eligiendo la nueva placa.
+2. Corre **Cargar firmware** eligiendo la placa y el puerto nuevos.
+3. En LabVIEW, elige el nuevo puerto en el recurso VISA. Los VIs son los mismos.
+4. Revisa los **pines**: son distintos en cada placa (ver [Hardware compatible](./Hardware_compatible)).
+
+### ¿Cómo sé qué firmware tiene mi placa?
+
+Con el comando de identidad `0xEF`, que existe en todas las variantes. Responde algo como `LV,ESP32,2.1.0,-`: variante, versión del firmware y MAC (si tiene radio). Si no responde con ese formato, la placa no tiene este firmware o hay que volver a cargarlo.
+
+### ¿Necesito internet para usarlo?
+
+Solo la primera vez, para **Instalar dependencias**. Después, cargar el firmware y usar los VIs funciona sin conexión.
+
+---
+
+## Instalación del paquete
+
+### No encuentro LV_ESP32 en VIPM
+
+1. **Verifica la conexión a internet**: la instalación en línea la necesita.
+2. **Actualiza VIPM** a la última versión.
+3. **Instalación local**: descarga el `.vip` desde GitHub e instálalo con *File → Open Package File(s)*.
+4. **Revisa tu versión de LabVIEW**: debe ser 2025 Q1 o superior.
+
+### La instalación se detiene o falla
+
+Causas comunes:
+
+- Un antivirus bloquea la instalación
+- Permisos insuficientes: abre VIPM **como administrador**
+- LabVIEW abierto durante la instalación: ciérralo
+- Poco espacio en disco
+
+### Instalé el paquete pero la ventana de configuración no encuentra el sketch
+
+Las carpetas `Config`, `firmware` y `tools` deben quedar **juntas, en la misma carpeta**. **Ver estado** (en **Instalar dependencias**) debe decir que encontró el sketch; si dice que falta, la instalación quedó incompleta: reinstala el paquete.
 
 ---
 
@@ -219,7 +270,7 @@ Es abierto y son dos bytes: cualquier lenguaje que abra un puerto serie puede ha
 
 Comunicación directa entre placas ESP32 sin router, sin WiFi y sin configurar IPs. Se activa cargando una variante del firmware marcada **"+ ESP-NOW"** en el selector de placas.
 
-Los comandos son parte del mismo protocolo por USB: enviar a una MAC, recibir sin bloquear, y fijar el canal. Para transmitir a todas las placas a la vez se usa la MAC de difusión `FF:FF:FF:FF:FF:FF`.
+Los comandos son parte del mismo protocolo por USB: enviar a una MAC, recibir sin bloquear, y fijar el canal. Guía completa en [ESP-NOW](./ESP-NOW). Para transmitir a todas las placas a la vez se usa la MAC de difusión `FF:FF:FF:FF:FF:FF`.
 
 **Ojo:** con el radio encendido, los pines del ADC2 del ESP32 (GPIO 0, 2, 4, 12, 13, 14, 15, 25, 26, 27) no pueden leerse. El firmware devuelve `-1` en vez de un número inventado. Usa pines del ADC1 (GPIO 32 a 39) cuando trabajes con ESP-NOW.
 
@@ -295,6 +346,10 @@ Ocurre en `System Exec.vi` cuando el terminal **working directory** está cablea
 
 **Solución:** deja ese terminal **completamente sin cablear**, o cabléalo a la carpeta raíz del proyecto (sin comillas y sin barra al final).
 
+### El Arduino UNO o Nano se reinicia solo o se comporta raro
+
+El UNO y el Nano tienen solo 2 KB de RAM. Revisa en el registro de **Cargar firmware** la línea `Global variables use … bytes (…%) of dynamic memory`. Si pasa de **75 %**, la placa va justa y puede reiniciarse. Esto suele ocurrir si se agregaron librerías o variables al sketch.
+
 ### Los valores del ADC son ruidosos o inestables
 
 1. Filtra en LabVIEW (promedio móvil)
@@ -332,7 +387,7 @@ Antes de tocar nada, confirma cuántos LEDs están **realmente soldados** en la 
 
 ### ¿Cómo agrego una placa nueva?
 
-Son cinco líneas en el catálogo de placas: nombre, FQBN, core, librerías y banderas de compilación. No hay que tocar el firmware ni los VIs.
+Son unas cinco líneas en el catálogo de placas (`BOARDS` en `tools/lv_core.py`): nombre, FQBN, core, librerías y banderas de compilación. No hay que tocar el firmware ni los VIs.
 
 ### ¿Cómo agrego una función nueva?
 
@@ -366,7 +421,15 @@ Sí. Nuevas funciones, corrección de bugs, documentación, ejemplos y traduccio
 ### ¿Dónde encuentro más ejemplos?
 
 - [Sección de Ejemplos](./Ejemplos)
-- **Tools → LV_ESP32 → Examples** en LabVIEW
+- La carpeta `Examples` del paquete, con los VIs listos para abrir
+
+### ¿Hay comunidad de usuarios?
+
+Por ahora el proyecto está en etapa educativa dentro de Universidad Galileo. Hay planes de abrir una comunidad más amplia en el futuro.
+
+### ¿Hay video tutoriales?
+
+Todavía no hay tutoriales en video oficiales; están planeados para versiones futuras.
 
 ### ¿Puedo usarlo en proyectos comerciales?
 

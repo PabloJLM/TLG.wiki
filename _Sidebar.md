@@ -1,21 +1,21 @@
-# LV_ESP32 Wiki
+# LV_ESP32
 
----
-
-## Secciones Disponibles:
+**Español**
+- [Inicio](./Home)
 - [Hardware compatible](./Hardware_compatible)
 - [Configuración de Hardware](./Configuración-de-Hardware)
-- [Comunicación LabVIEW ↔ ESP32](./Comunicación-LabVIEW-ESP32)
+- [Comunicación](./Comunicación-LabVIEW-ESP32)
 - [Funciones Disponibles](./Funciones-Disponibles)
+- [ESP-NOW](./ESP-NOW)
 - [Ejemplos](./Ejemplos)
-- [Preguntas Frecuentes (FAQ)](./FAQ)
+- [FAQ](./FAQ)
 
----
-
-## Available Sections:
+**English**
+- [Home](./Home-English)
 - [Compatible Hardware](./Compatible_hardware)
 - [Hardware Configuration](./Hardware_Configuration)
-- [LabVIEW ↔ ESP32 Communication](./LabVIEW-ESP32-Communication)
+- [Communication](./LabVIEW-ESP32-Communication)
 - [Available Functions](./Available_Functions)
+- [ESP-NOW](./ESP-NOW-English)
 - [Examples](./Examples)
-- [Frequently Asked Questions (FAQ)](./FAQ_english)
+- [FAQ](./FAQ_English)
