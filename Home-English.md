@@ -1,4 +1,4 @@
-# Welcome to the **LV_ESP32** wiki
+# LV_ESP32 Wiki
 
 [Español](./Home) | English
 
@@ -8,38 +8,47 @@
 
 ---
 
-## What is LV_ESP32?
+## What is LV_ESP32
 
-LV_ESP32 is an open-source educational framework that connects **LabVIEW** with **ESP32** and **Arduino** boards over USB. With it, a LabVIEW VI reads and writes digital pins, PWM, ADC, DAC, servos, NeoPixels and I2C LCD displays, without the student writing any board code.
+LV_ESP32 is an open-source educational framework that connects **LabVIEW** to **ESP32**, **Arduino** and **Nucleo** boards over USB. A LabVIEW VI reads and writes digital and analog inputs and outputs, PWM, servos, NeoPixels and I2C LCD displays, and the student never has to program the board.
 
-The hard parts (firmware, compilation, protocol) come solved, so students can focus on learning virtual instrumentation.
+The hard parts (firmware, protocol, flashing tools) come solved, so students can focus on learning virtual instrumentation.
 
 ## How it works
 
 ```
-LabVIEW  ──  VISA serial (USB, 115200)  ──  board running the LV_ESP32 firmware
+LabVIEW  --  serial VISA (USB, 115200)  --  board running the LV_ESP32 firmware
 ```
 
-One firmware and one protocol for every board. The VIs are the same on an ESP32 as on an Arduino UNO; the firmware's hardware abstraction layer (`lv_hal.h`) absorbs the differences. Details in [LabVIEW ↔ Board Communication](./LabVIEW-ESP32-Communication).
+There is a single protocol for all boards. LabVIEW sends the **channel number** (channel 0, channel 1, ...) and the firmware maps it to the physical pin of each board. That is why the same example works on any board: you only change the board. Details in [LabVIEW and board communication](./LabVIEW-ESP32-Communication).
 
 ## Supported boards
 
-| Family | Boards |
+| Board | Firmware variants |
 |---|---|
-| ESP32 | Dev Module (WROOM), WROVER, ESP32-S3, Arduino Nano ESP32 |
-| Arduino AVR | UNO R3, Nano, MEGA 2560 |
+| ESP32 Wrover (Welcome Kit) | base and ONLINE |
+| Arduino Nano ESP32 | base and ONLINE |
+| Nucleo F303K8 | base |
+| Arduino Uno | base |
+| Arduino Nano | base |
 
-The full list, with what has and has not been tested, is in [Compatible Hardware](./Compatible_hardware).
+The **ONLINE variant** adds WiFi, an FTP server and an SD card (ESP32 only). The channel and pin table of each board is in [Compatible hardware](./Compatible_hardware).
 
-## Functions
+## Features
 
-**Basic:** digital input and output, PWM, analog read (ADC) and analog output (DAC, where the board has one).
-
-**Special:** servo, I2C LCD display, NeoPixels (all at once or one by one), ADXL335 analog accelerometer, function generator and TDMS reports (generate and read).
+- Digital input and output
+- Analog input (always 0 to 4095, on every board)
+- Analog output (real DAC, where the board has one)
+- PWM at 1 kHz
+- Servo from 0 to 180 degrees
+- NeoPixels (all at once or one by one)
+- 16x2 I2C LCD display
+- Board identification and channel counts
+- ONLINE only: WiFi, FTP and SD card
 
 ## Installation
 
-You need **LabVIEW 2025 Q1 or later** and **VI Package Manager (VIPM)**.
+You need **LabVIEW 2025 Q1 or later**, **NI-VISA** and **VI Package Manager (VIPM)**.
 
 - [Download LabVIEW](https://www.ni.com/en/support/downloads/software-products/download.labview.html)
 - [Download JKI VI Package Manager](https://www.ni.com/en/support/downloads/tools-network/download.jki-vi-package-manager.html)
@@ -47,56 +56,46 @@ You need **LabVIEW 2025 Q1 or later** and **VI Package Manager (VIPM)**.
 ### Online installation
 
 1. Open VIPM and select your LabVIEW version.
-2. Search for **LV_ESP32**, open the package and click **Install**.
-3. Open one of the examples to check that the installation worked.
+2. Search for **LV_ESP32**, open the package and press **Install**.
+3. Open one of the examples to check that it was installed.
 
 ### Local installation
 
-1. Download the `.vip` package from the GitHub repository.
-2. In VIPM: **File → Open Package File(s)** and pick the downloaded file.
-3. Click **Add To Library & Install**.
-4. Open one of the examples to check that the installation worked.
+1. Download the `.vip` package from the **Releases** section of the GitHub repository.
+2. In VIPM: **File, Open Package File(s)** and choose the downloaded file.
+3. Press **Add To Library & Install**.
+4. Open one of the examples to check that it was installed.
 
-## Two ways to get the project
+The package includes the **precompiled firmwares** (`firmware\bin`), the flashing tools (esptool, dfu-util and avrdude, in `Config\flashtools`), the **flasher with a window** (`tools\lv_gui.bat`) and the VIs (`Basicas`, `Interno` and `Ejemplos`). You do not need to install Arduino IDE or PlatformIO, and nothing has to be compiled. The flasher needs internet only the first time, to install PyQt5.
 
-| | Repository or `.vip` package | Portable ZIP |
-|---|---|---|
-| What it is | The project sources | A ready-made folder: `LV_ESP32_Portable_<date>.zip` |
-| Size | Light | Heavy (the board support is bundled inside) |
-| Internet | Once, for **Instalar dependencias** (~1 GB for ESP32) | **Not needed**: everything is inside |
-| Best for | Developers, or anyone who wants the latest version | Classes and labs with limited networks |
+You can also download the repository as a ZIP; if you do, unblock it before extracting (see [The .bat files do not run](./FAQ_English#the-bat-files-do-not-run)).
 
-The **portable ZIP** includes Python with PyQt5, arduino-cli, the support for the board families it was built with (ESP32 and/or Arduino AVR), the libraries and the firmware. You unzip it and use it, with nothing to install. If you use a board from a family that was not included, you need to run **Instalar dependencias** once, with internet.
+## Quick start
 
-Whoever prepares the ZIP runs `tools\make_bundle.py` on their own computer (with the dependencies already installed) and distributes it. If you downloaded a ZIP, **unblock it before extracting** (see [.bat files do not run](./FAQ_English#bat-files-do-not-run)).
+1. Connect the board over USB with a **data** cable, not a charge-only one.
+2. Double-click `tools\lv_gui.bat`.
+3. Choose the board and the port, and press **Flash firmware**.
+4. Open an example in LabVIEW (for instance `Ejemplos\Basicos\Digital_Write_Ex.vi`), choose the VISA resource of your board and run it.
 
-## Getting started (5 minutes)
-
-1. Plug the board in over USB (with a **data** cable, not a charge-only one).
-2. In the package folder, double-click `tools\lv_gui.bat`.
-3. Click **Install dependencies** (once only, needs internet; not needed with the portable ZIP).
-4. Click **Upload firmware**, choose your board and port, and upload.
-5. Open an example in LabVIEW, pick your board's VISA resource and run it.
-
-Step-by-step with screenshots, and what to do if something fails, is in [Hardware Configuration](./Hardware_Configuration).
+The full steps are in [Hardware Configuration](./Hardware_Configuration).
 
 ## Documentation
 
 | Page | Contents |
 |---|---|
-| [Compatible Hardware](./Compatible_hardware) | Boards, pins and the limits of each one |
-| [Hardware Configuration](./Hardware_Configuration) | Install dependencies, upload firmware and test the board |
-| [LabVIEW ↔ Board Communication](./LabVIEW-ESP32-Communication) | The serial protocol, command by command |
-| [Available Functions](./Available_Functions) | The package VIs and what each one does |
+| [Compatible hardware](./Compatible_hardware) | Boards, channels, pins and limitations |
+| [Hardware Configuration](./Hardware_Configuration) | Flashing the firmware and testing the board |
+| [LabVIEW and board communication](./LabVIEW-ESP32-Communication) | The serial protocol, command by command |
+| [Available Functions](./Available_Functions) | The project VIs and what each one does |
 | [Examples](./Examples) | Basic and advanced examples |
-| [Frequently Asked Questions (FAQ)](./FAQ_English) | Questions and troubleshooting |
+| [FAQ](./FAQ_English) | Questions and troubleshooting |
 
-## Authorship
+## Authors
 
-- **Pablo José López Mazariegos** — design, development and main programming in LabVIEW and firmware. Tesla Lab, Universidad Galileo.
-- **Eng. Amílcar Veliz** — contributor to the technical documentation and to the design of the LabVIEW diagrams.
-- **Universidad Galileo** — academic support and resources for the development of this framework.
+- **Pablo Jose Lopez Mazariegos**: design, development and main LabVIEW and firmware programming. Tesla Lab, Universidad Galileo.
+- **Ing. Amilcar Veliz**: collaboration on technical documentation and LabVIEW diagram design.
+- **Universidad Galileo**: academic support and resources for this framework.
 
 ## License
 
-Distributed under the **MIT License**: free to use, modify and distribute for educational, personal or commercial purposes, as long as credit to the original authors is kept.
+Distributed under the **MIT** license: free to use, modify and distribute for educational, personal or commercial purposes, keeping credit to the original authors.

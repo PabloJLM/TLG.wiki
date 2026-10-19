@@ -2,149 +2,47 @@
 
 [English](./Available_Functions)
 
-Los VIs del paquete aparecen en las paletas de LabVIEW, agrupados en tres carpetas. Todos devuelven un **error** que conviene conectar o revisar.
+Los VIs del proyecto están organizados en carpetas.
 
-| Paleta | VIs |
+## Basicas
+
+VIs que usan los ejemplos. Todos reciben el recurso VISA y el número de canal.
+
+| VI | Qué hace |
 |---|---|
-| `Funciones_Basicas` | `Open_ESP`, `Close_ESP`, `Digital_Write`, `Digital_Read`, `analog_read`, `DAC`, `PWM_Write` |
-| `Funciones_Especiales` | `Servo`, `LCD_I2C`, `NP_Control`, `NPI_Control`, `Acelerometro`, `Generador de funciones`, `report_gen`, `report_view` |
-| `Funciones_AUX` | `3D_box`, `Signal_Gen` (apoyo para los ejemplos) |
+| `Open.vi` | Abre el puerto serie a 115200 baudios y deja la placa lista |
+| `Close.vi` | Cierra el puerto (siempre úsalo al terminar) |
+| `Digital_Write.vi` | Escribe un valor digital en un canal DO |
+| `Digital_Read.vi` | Lee un canal DI y devuelve el estado |
+| `Analog_Read.vi` | Lee un canal AI y devuelve un valor de 0 a 4095 |
+| `Analog_Write.vi` | Escribe un valor de 0 a 255 en el DAC (solo placas con DAC) |
+| `PWM_Write.vi` | Escribe un ciclo de trabajo de 0 a 255 a 1 kHz en un canal PWM |
 
-Las funciones que hablan con la placa mandan un comando del [protocolo](./Comunicación-LabVIEW-ESP32). Las demás se calculan solo en LabVIEW.
+## Interno
 
-Todos los VIs funcionan igual con cualquier placa del [catálogo](./Hardware_compatible). Cuando una placa no puede hacer algo (por ejemplo el DAC en un UNO), el comando responde error y el VI lo reporta en la salida de error.
+VIs de apoyo que usan los demás. Los estudiantes no deberían modificarlos.
 
----
-
-## Funciones básicas
-
-### Open_ESP
-
-Abre la conexión serie (VISA) con la placa a 115200 baudios. Debe llamarse **al inicio** de cualquier aplicación.
-
-- **Entrada:** recurso VISA (el puerto de la placa).
-- **Salida:** referencia de la sesión VISA y error.
-- **Comando:** ninguno (es una función de LabVIEW).
-
-### Close_ESP
-
-Cierra la conexión y libera el puerto. Debe llamarse **al terminar**: si no, el puerto queda ocupado y no se podrá cargar firmware ni abrir otro VI.
-
-- **Entrada:** referencia de la sesión VISA.
-- **Comando:** ninguno.
-
-### Digital_Write
-
-Pone un pin en nivel alto o bajo. Sirve para LEDs, relés o cualquier salida digital.
-
-- **Entrada:** sesión VISA, pin, estado (verdadero = HIGH, falso = LOW).
-- **Comando:** `0x01`. Respuesta `AA`.
-
-### Digital_Read
-
-Lee el nivel de un pin. Sirve para botones, interruptores o señales digitales.
-
-- **Entrada:** sesión VISA, pin.
-- **Salida:** estado (verdadero = HIGH).
-- **Comando:** `0x02`. Respuesta `A` + `'0'`/`'1'`.
-
-### analog_read
-
-Lee un pin analógico. El valor es **siempre de 0 a 4095**, sea cual sea la placa.
-
-- **Entrada:** sesión VISA, pin analógico.
-- **Salida:** valor leído (0–4095). Devuelve `-1` si el comando llegó incompleto.
-- **Comando:** `0x05`. Respuesta: número en texto.
-- **Nota:** el ADC del ESP32 no es lineal cerca de 0 V y de 3.3 V. Para medir con precisión, calibra con dos puntos conocidos.
-
-### DAC
-
-Salida analógica real (0–255, equivale a 0–3.3 V). Solo existe en el **GPIO 26** del ESP32 clásico (WROOM/WROVER).
-
-- **Entrada:** sesión VISA, pin, valor (0–255).
-- **Comando:** `0x06`. Respuesta `AA`, o `XX` si la placa no tiene DAC o el pin no es el 26.
-
-### PWM_Write
-
-Genera una señal PWM de 8 bits. Sirve para brillo de LEDs y velocidad de motores.
-
-- **Entrada:** sesión VISA, pin, duty (0–255; 255 = 100 %).
-- **Comando:** `0x07`. Respuesta `AA`.
-- **Nota:** en ESP32 se usa PWM por hardware a 1000 Hz. En Arduino AVR el pin debe ser uno con `~`.
-
----
-
-## Funciones especiales
-
-### Servo
-
-Posiciona un servomotor. El pulso va de 500 a 2400 µs, y el ángulo se limita a 210°.
-
-- **Entrada:** sesión VISA, pin, ángulo (0–210).
-- **Comando:** `0x08`. Respuesta `AA`.
-- **Nota:** alimenta el servo con una fuente externa de 5 V y GND común; no desde la placa.
-
-### LCD_I2C
-
-Escribe texto en una pantalla LCD 16×2 por I2C.
-
-- **Entrada:** sesión VISA, dirección I2C (normalmente `0x27` o `0x3F`), columna, fila y texto (máximo 16 caracteres).
-- **Comando:** `0x09`. Respuesta `AA`.
-
-### NP_Control
-
-Pone el **mismo color** en todos los pixeles de una tira NeoPixel (hasta 16).
-
-- **Entrada:** sesión VISA, color RGB.
-- **Comando:** `0x03`. Respuesta `AA`.
-- **Nota:** el pin de datos depende de la placa (GPIO 25 en ESP32, pin 6 en UNO). Ver [Hardware compatible](./Hardware_compatible).
-
-### NPI_Control
-
-Cambia el color de **un solo pixel**; los demás no se tocan.
-
-- **Entrada:** sesión VISA, índice (0–15), color RGB.
-- **Comando:** `0x04`. Respuesta `AA`, o `XX` si el índice es 16 o mayor.
-
-### Acelerometro
-
-Lee los tres ejes de un acelerómetro analógico tipo **ADXL335** con tres lecturas de `analog_read` y procesa los datos. Se hace por completo en LabVIEW.
-
-### Generador de funciones
-
-Genera ondas (senoidal, cuadrada, triangular, diente de sierra) calculándolas en LabVIEW y enviándolas punto por punto al **DAC**. Por eso necesita una placa con DAC (ESP32 clásico) y su frecuencia está limitada por la velocidad del USB, no por la placa.
-
-### report_gen y report_view
-
-`report_gen` guarda datos adquiridos en un archivo **TDMS**; `report_view` lee y muestra un TDMS existente. Son funciones nativas de LabVIEW y no usan la placa.
-
----
-
-## Comandos sin VI propio
-
-El firmware tiene comandos que todavía no tienen un VI en el paquete, pero que se pueden usar enviando los bytes directamente (ver [Comunicación](./Comunicación-LabVIEW-ESP32)):
-
-| Comando | Para qué |
+| VI | Qué hace |
 |---|---|
-| `0xF0` Ping | Comprobar que la placa responde |
-| `0xEF` Identidad | Saber qué firmware y variante tiene la placa |
+| `CMD2.vi` | Envía un comando y lee la respuesta de 2 bytes |
+| `CMDLinea.vi` | Envía un comando y lee la respuesta hasta el salto de línea |
+| `Probador.vi` | Prueba la comunicación con la placa |
+| `Shell_exec.vi` | Ejecuta un programa de Windows desde LabVIEW (por ejemplo, abrir el programa de carga) |
 
----
+## Funciones del firmware
 
-## Resumen de comandos
+El firmware ofrece más funciones que los VIs básicos. Se usan enviando el comando correspondiente (ver [Comunicación](./Comunicación-LabVIEW-ESP32)) y los ejemplos avanzados las muestran:
 
-| Código | Función | VI |
+| Función | Comando | Ejemplo |
 |---|---|---|
-| `0x01` | Escritura digital | `Digital_Write` |
-| `0x02` | Lectura digital | `Digital_Read` |
-| `0x03` | NeoPixel, todos | `NP_Control` |
-| `0x04` | NeoPixel, uno | `NPI_Control` |
-| `0x05` | Lectura analógica | `analog_read` |
-| `0x06` | DAC | `DAC` |
-| `0x07` | PWM | `PWM_Write` |
-| `0x08` | Servo | `Servo` |
-| `0x09` | LCD I2C | `LCD_I2C` |
-| `0xEF` | Identidad | — |
-| `0xF0` | Ping | — |
+| Servo (0 a 180 grados) | `08` | `Servo_Control_Ex.vi` |
+| NeoPixel, todos o uno | `03`, `04`, `0A` | `Neopixel_Control_Ex.vi` |
+| LCD I2C 16x2 | `09` | `LCD_I2C_Ex.vi` |
+| Identidad de la placa | `EF` | `Board_Info_Ex.vi` |
+| WiFi, FTP y SD (ONLINE) | `C1` a `C6` | en desarrollo |
 
-Para ver cada función en un VI completo, consulta [Ejemplos](./Ejemplos).
+## Convenciones
+
+- Los canales empiezan en 0.
+- Una respuesta `XX` indica canal fuera de rango o función no disponible en la placa.
+- Termina siempre el programa con el botón **Stop**, no con el botón de abortar, para que `Close.vi` libere el puerto.

@@ -1,1 +1,1 @@
-© 2026 Tesla Lab · Universidad Galileo · MIT License
+(c) 2026 Tesla Lab, Universidad Galileo. Licencia MIT / MIT License

@@ -1,207 +1,102 @@
-# Comunicación LabVIEW ↔ placa (protocolo serie)
+# Comunicación LabVIEW y placa
 
 [English](./LabVIEW-ESP32-Communication)
 
-LabVIEW habla con la placa por **USB como puerto serie (VISA)**, con un protocolo binario muy simple: un byte de comando, sus parámetros, y una respuesta corta. Es **el mismo protocolo para todas las placas** (ESP32, Arduino UNO/Nano/MEGA…): el firmware esconde las diferencias de hardware.
+LabVIEW habla con la placa por **VISA serie** a **115200 baudios, 8 bits de datos, sin paridad, 1 bit de parada**. Cada comando es una secuencia de bytes; la placa responde con 2 bytes en casi todos los casos.
 
-Es abierto y mínimo, así que cualquier lenguaje que abra un puerto serie puede hablarlo. Las pruebas del proyecto (`tools/lv_probe.py`) están escritas en Python.
+## Esquema general
 
----
+```
+LabVIEW (VISA)   --  comando (1 byte + parámetros)  -->   placa
+LabVIEW (VISA)   <--  respuesta                       --   placa
+```
 
-## Parámetros de conexión
+Todos los VIs hacen lo mismo: **Flush, Write, Read**.
 
-| Parámetro | Valor |
+## Respuestas
+
+| Respuesta | Significado |
 |---|---|
-| Velocidad | **115200** baudios |
-| Bits de datos | 8 |
-| Paridad | Ninguna |
-| Bits de parada | 1 |
-| Control de flujo | Ninguno |
+| `AA` | Escritura correcta |
+| `A0` o `A1` | Lectura digital (nivel bajo o alto) |
+| `XX` | Error: canal fuera de rango, o la placa no tiene esa función |
+| Texto terminado en salto de línea | Lectura analógica, identidad y estado ONLINE (se leen hasta el `\n`) |
 
----
+## Canales
 
-## Reglas generales
+LabVIEW manda el **número de canal**, no el pin. El firmware traduce el canal al pin según la placa. Las tablas están en [Hardware compatible](./Hardware_compatible) y en `firmware\PINOUT.md`.
 
-- El **primer byte** es el comando. Después van sus parámetros, con la cantidad fija que indica la tabla.
-- La respuesta es de **exactamente 2 bytes**, salvo en dos casos que se indican abajo.
-  - Escrituras: `'A'` `'A'` (bien) o `'X'` `'X'` (error).
-  - Lecturas digitales: `'A'` y luego el valor.
-- **`XX` significa error o "esta placa no puede"**: parámetro fuera de rango, comando desconocido, DAC en una placa sin DAC, o parámetros que no llegaron a tiempo.
-- Los parámetros deben llegar con menos de **200 ms** entre un byte y el siguiente. Si no, el firmware responde `XX` y descarta el comando.
-- Un comando desconocido responde `XX`.
-- Los VIs del paquete siempre hacen la misma secuencia: **limpiar buffer → escribir N bytes → leer 2 bytes**.
+## Comandos
 
-### Las dos respuestas que no son de 2 bytes
+Los bytes se muestran en hexadecimal.
 
-| Comando | Respuesta |
-|---|---|
-| `0x05` lectura analógica | Texto ASCII, de longitud variable, terminado en salto de línea |
-| `0xEF` identidad | Línea de texto |
-
----
-
-## Tabla de comandos
-
-| Código | Función | Parámetros | Respuesta |
+| Comando | Función | Bytes enviados | Respuesta |
 |---|---|---|---|
-| `0x01` | Escritura digital | `pin`, `valor` (0/1) | `AA` |
-| `0x02` | Lectura digital | `pin`, `dummy` | `A` + `'0'` o `'1'` |
-| `0x03` | NeoPixel, todos | `R`, `G`, `B` | `AA` |
-| `0x04` | NeoPixel, uno | `índice`, `R`, `G`, `B` | `AA` o `XX` |
-| `0x05` | Lectura analógica (ADC) | `pin` | `"0".."4095"` + salto de línea |
-| `0x06` | DAC | `pin`, `valor` (0–255) | `AA` o `XX` |
-| `0x07` | PWM | `pin`, `duty` (0–255) | `AA` |
-| `0x08` | Servo | `pin`, `ángulo` (0–210) | `AA` |
-| `0x09` | LCD I2C | `dirección`, `col`, `fila`, `largo`, `texto…` | `AA` |
-| `0xEF` | Identidad | ninguno | `LV,<variante>,<versión>,<mac>` |
-| `0xF0` | Ping | ninguno | `AA` |
+| `01` | Salida digital (DO) | `01 canal valor` | `AA` o `XX` |
+| `02` | Entrada digital (DI) | `02 canal 00` | `A0`, `A1` o `XX` |
+| `03` | NeoPixel, todos | `03 R G B` | `AA` |
+| `04` | NeoPixel, uno | `04 índice R G B` | `AA` o `XX` |
+| `05` | Entrada analógica (AI) | `05 canal` | Texto `0` a `4095` y salto de línea |
+| `06` | Salida analógica (DAC) | `06 canal valor` | `AA` o `XX` (valor de 0 a 255) |
+| `07` | PWM | `07 canal ciclo` | `AA` o `XX` (ciclo de 0 a 255, 1 kHz) |
+| `08` | Servo | `08 canal ángulo` | `AA` o `XX` (ángulo de 0 a 180) |
+| `09` | LCD I2C | `09 dirección columna fila largo texto...` | `AA` |
+| `0A` | Elegir el pin de la tira NeoPixel | `0A opción` | `AA` o `XX` |
+| `EF` | Identidad | `EF` | Línea de texto |
+| `F0` | Ping | `F0` | `AA` |
 
----
+### Entrada analógica
 
-## Detalle de cada comando
+La respuesta es un número en texto seguido de salto de línea (por ejemplo `2048`). Valores especiales:
 
-### 0x01 · Escritura digital
+- `-1`: lectura no disponible en este momento (pines ADC2 con WiFi conectado).
+- `-2`: canal inválido.
 
-Pone el pin como salida y le asigna un nivel.
+Todas las placas devuelven el rango de 0 a 4095; en las que tienen ADC de 10 bits el firmware escala el valor.
 
-```
-envía:    01 [pin] [valor]        valor: 0 = LOW, distinto de 0 = HIGH
-responde: 'A' 'A'
-```
+### LCD I2C
 
-### 0x02 · Lectura digital
+`09 dirección columna fila largo texto`. La pantalla es de 16x2: la columna llega hasta 15, la fila hasta 1 y el texto hasta 16 caracteres (valores mayores se recortan). La dirección I2C suele ser 0x27 o 0x3F.
 
-Pone el pin como entrada y lee su nivel. El tercer byte (`dummy`) se ignora pero **debe enviarse**: el comando siempre lleva dos parámetros.
+### NeoPixel
 
-```
-envía:    02 [pin] [dummy]
-responde: 'A' '0'     (LOW)
-          'A' '1'     (HIGH)
-```
+- `03` pone el mismo color a todos los pixeles de la tira (hasta 16).
+- `04` cambia solo el pixel indicado por el índice.
+- `0A` elige a qué pin está conectada la tira: la opción 0 es el pin por defecto de la placa y las siguientes son los pines alternativos de la tabla NeoPixel.
 
-Los caracteres son ASCII (`0x30` y `0x31`), no los números 0 y 1.
+### Identidad
 
-### 0x03 · NeoPixel, todos
-
-Mismo color RGB para todos los pixeles (hasta 16).
+`EF` devuelve una línea con este formato:
 
 ```
-envía:    03 [R] [G] [B]
-responde: 'A' 'A'
+LV,variante,versión,mac,placa,nDI,nDO,nAI,nAO,nPWM,nSERVO,nNEO
 ```
 
-### 0x04 · NeoPixel, uno
+El campo `mac` solo tiene valor en las variantes ONLINE; en las demás es `-`. Los números finales son la cantidad de canales de cada tipo. Esto permite que un VI se adapte a la placa conectada.
 
-Cambia solo el pixel indicado. Los demás conservan su color.
+## Comandos de la variante ONLINE
 
-```
-envía:    04 [índice] [R] [G] [B]
-responde: 'A' 'A'    si índice < 16
-          'X' 'X'    si el índice está fuera de rango
-```
+Solo existen en los firmwares ONLINE (ESP32 y Nano ESP32). Las credenciales se guardan en la memoria flash de la placa.
 
-El orden de color es GRB (WS2812B); el firmware ya hace la conversión, tú envías RGB. El pin de datos depende de la placa (ver [Hardware compatible](./Hardware_compatible)).
+| Comando | Función | Bytes enviados | Respuesta |
+|---|---|---|---|
+| `C1` | Guardar WiFi | `C1 largoSSID largoClave SSID clave` | `AA` o `XX` |
+| `C2` | Conectar al WiFi (no bloquea) | `C2` | `AA` o `XX` |
+| `C3` | Estado | `C3` | `wifi,ip,rssi,ftp,sdMB` y salto de línea |
+| `C4` | Desconectar | `C4` | `AA` |
+| `C5` | Guardar usuario y clave del FTP | `C5 largoUsuario largoClave usuario clave` | `AA` o `XX` |
+| `C6` | Encender o apagar el FTP | `C6 on` | `AA` o `XX` |
 
-### 0x05 · Lectura analógica
+Estado del WiFi: 0 apagado, 1 conectando, 2 conectado, 3 fallo. Estado del FTP: 0 apagado, 1 activo, 2 error de SD. Después de `C2` conviene consultar `C3` hasta que el WiFi indique 2. El radio arranca apagado, así que el ADC2 funciona hasta que se conecte.
 
-Siempre devuelve un valor de **0 a 4095**, sea cual sea la placa. En un Arduino UNO el ADC es de 10 bits y el firmware escala el valor.
+El FTP expone la tarjeta SD: el cliente es la computadora (Explorador de Windows, FileZilla, etc.).
 
-```
-envía:    05 [pin]
-responde: "2048" + salto de línea          (texto ASCII, longitud variable)
-          "-1"   + salto de línea          el comando llegó incompleto
-```
+## Construir un comando en LabVIEW
 
-Responde `-1` si el comando llegó incompleto (faltó el pin).
+1. Arma un arreglo de bytes (U8) con el comando y sus parámetros.
+2. Conviértelo a cadena y envíalo con **VISA Write**.
+3. Lee la respuesta con **VISA Read**: 2 bytes en los comandos normales, o hasta el salto de línea (caracter terminador 10, 256 bytes, timeout de 1000 ms) en analógico, identidad y estado.
 
-Es la única lectura cuya respuesta no tiene longitud fija. Por eso el VI de lectura analógica lee hasta el salto de línea, en vez de contar 2 bytes.
+Los VIs internos `Interno\CMD2.vi` (lee 2 bytes) y `Interno\CMDLinea.vi` (lee hasta el salto de línea) ya hacen esto. Si escribes los bytes a mano en controles numéricos, recuerda que `F0` en hexadecimal es un solo valor: no lo separes en `F` y `0`.
 
-### 0x06 · DAC
-
-Salida analógica real. Solo en el ESP32 clásico (WROOM/WROVER) y solo en el **GPIO 26**.
-
-```
-envía:    06 [pin] [valor]
-responde: 'A' 'A'    ESP32 clásico, pin 26
-          'X' 'X'    cualquier otro pin, o placa sin DAC
-```
-
-### 0x07 · PWM
-
-Señal PWM de 8 bits. En ESP32 es hardware a 1000 Hz con un canal por pin; en AVR usa `analogWrite` y el pin debe ser uno con `~`.
-
-```
-envía:    07 [pin] [duty]         duty: 0 = apagado, 255 = 100 %
-responde: 'A' 'A'
-```
-
-### 0x08 · Servo
-
-Posiciona un servo con pulso de 500–2400 µs. El ángulo se limita a 210°.
-
-```
-envía:    08 [pin] [ángulo]
-responde: 'A' 'A'
-```
-
-El firmware recuerda el pin del servo: si cambias de pin, suelta el anterior y se conecta al nuevo.
-
-### 0x09 · LCD I2C
-
-Escribe texto en una pantalla 16×2. El texto lleva su **largo por delante** (no termina en salto de línea).
-
-```
-envía:    09 [dirección] [col] [fila] [largo] [texto…]
-responde: 'A' 'A'
-```
-
-- `dirección`: la dirección I2C, normalmente `0x27` o `0x3F`.
-- `col` se limita a 0–15, `fila` a 0–1 y `largo` a un máximo de 16 caracteres.
-- La pantalla se inicializa sola la primera vez que se usa una dirección y se enciende la luz de fondo.
-
-### 0xEF · Identidad
-
-Pregunta a la placa qué firmware tiene. Existe en todas las variantes.
-
-```
-envía:    EF
-responde: "LV,ESP32,2.1.0,-"                       placa ESP32
-          "LV,AVR,2.1.0,-"                          Arduino UNO/Nano/MEGA
-```
-
-Los campos son: `LV`, variante, versión del firmware y un último campo que por ahora siempre es `-`. Sirve para que LabVIEW o la interfaz sepa con qué se está hablando.
-
-### 0xF0 · Ping
-
-```
-envía:    F0
-responde: 'A' 'A'
-```
-
----
-
-## Ejemplos en el cable
-
-| Quieres… | LabVIEW envía | La placa responde |
-|---|---|---|
-| Pin 2 en HIGH | `01 02 01` | `AA` |
-| Leer el pin 4 | `02 04 00` | `A1` (si está en HIGH) |
-| Leer el ADC del pin 34 | `05 22` | `2048` + salto de línea |
-| Servo en pin 18 a 90° | `08 12 5A` | `AA` |
-| PWM en pin 13 al 50 % | `07 0D 80` | `AA` |
-| Todos los NeoPixels en rojo | `03 FF 00 00` | `AA` |
-| Escribir "Hola" en la LCD (0x27), columna 0, fila 0 | `09 27 00 00 04 48 6F 6C 61` | `AA` |
-| Preguntar identidad | `EF` | `LV,ESP32,2.1.0,-` |
-| Ping | `F0` | `AA` |
-
-Puedes ver este protocolo en acción con el ejemplo **Protocol Debug.vi** (ver [Ejemplos](./Ejemplos)).
-
----
-
-## Notas para quien escribe sus propios VIs
-
-- Usa siempre **timeout** en VISA (mínimo 1000 ms) para no quedarte bloqueado si no hay respuesta.
-- El **VISA Read** debe pedir exactamente los bytes que la placa va a mandar: **2** para casi todos los comandos. Si pides más, el VI se queda esperando hasta agotar el timeout. Es la causa más común de que un VI tarde varios segundos. Ver [FAQ](./FAQ#un-vi-tarda-varios-segundos-en-responder).
-- Haz un **Flush** del buffer antes de cada escritura.
-- La placa procesa **un comando a la vez**. Las lecturas son secuenciales, no simultáneas.
-- Para agregar un comando propio, añade un `case` en `firmware.ino` con un código libre y un VI que lo llame. El resto del protocolo no se toca.
+Los códigos de VISA `0x3FFF0005` y `0x3FFF0006` son advertencias, no errores: indican que la lectura terminó por el caracter terminador o por el conteo máximo.

@@ -2,81 +2,164 @@
 
 [English](./Compatible_hardware)
 
-LV_ESP32 usa **un solo firmware** (`firmware/firmware.ino`) que se compila con **arduino-cli** para cada placa. Lo que cambia entre placas está aislado en `lv_hal.h`, así que los VIs no cambian al cambiar de placa.
+LV_ESP32 usa **canales**: LabVIEW manda el número de canal y cada placa lo traduce a un pin físico fijo. Un canal fuera de rango responde error (`XX`; en analógico, `-2`). La referencia completa también está en `firmware\PINOUT.md` del proyecto.
 
----
+## Placas y firmwares
 
-## Catálogo de placas
-
-| Placa | Estado | Notas |
+| Placa | Firmware (archivo en `firmware\bin`) | Carga |
 |---|---|---|
-| ESP32 Dev Module (WROOM) | En catálogo | Placa base del catálogo. Con el firmware anterior (v2) funcionaba completa, incluido el DAC. |
-| ESP32 WROVER | Probada | Todo funciona, incluido el DAC. Placa principal de las demos. |
-| Arduino UNO R3 | Probada | Sin DAC. ADC escalado a 12 bits por el firmware. |
-| Arduino Nano | En catálogo | Sin DAC. Usa la configuración de bootloader viejo (`atmega328old`). |
-| ESP32-S3 Dev Module | En catálogo | Sin DAC. |
-| Arduino Nano ESP32 | En catálogo | Placa oficial de Arduino (ESP32-S3). Sin DAC. NeoPixel en otro pin. |
-| Arduino MEGA 2560 | En catálogo | Sin DAC. |
+| ESP32 Wrover (Welcome Kit) | `esp32_wrover.bin` | USB, esptool |
+| ESP32 Wrover con WiFi/FTP/SD | `esp32_wrover_online.bin` | USB, esptool |
+| Arduino Nano ESP32 | `nano_esp32.bin` | USB, dfu-util |
+| Arduino Nano ESP32 con WiFi/FTP/SD | `nano_esp32_online.bin` | USB, dfu-util |
+| Nucleo F303K8 | `nucleo_f303k8.bin` | copia a la unidad NODE_F303K8 |
+| Arduino Uno | `uno.hex` | USB, avrdude |
+| Arduino Nano (ATmega328P) | `nano.hex` | USB, avrdude |
 
-**Probada** significa que se cargó el firmware actual y se corrió **Probar tarjeta** contra el hardware real. **En catálogo** significa que la placa está configurada y debería funcionar, pero no se ha verificado en hardware todavía; si la usas y funciona (o falla), avísanos.
+Todos los firmwares compilan. Hasta ahora se ha probado en hardware el ESP32 Wrover; el resto está pendiente de verificación.
 
-### No soportadas por ahora
+## Capacidades por placa
 
-- **ESP32-C3 y ESP32-C6**: arquitectura RISC-V, no están en el catálogo.
-- **STM32**: el firmware tiene una ruta para STM32, pero nunca se ha probado en hardware.
-- **Placas ESP32 con periféricos propios** (ESP32-CAM, M5Stack, TTGO…): si usan el núcleo `esp32:esp32` pueden funcionar agregándolas al catálogo (ver [FAQ](./FAQ)), pero no están validadas.
+| Placa | DI | DO | AI | AO (DAC) | PWM | Servo | NeoPixel |
+|---|---|---|---|---|---|---|---|
+| ESP32 Wrover | 10 | 3 | 6 | 1 | 2 | 2 | 2 |
+| Nano ESP32 | 10 | 3 | 6 | 0 | 3 | 2 | 2 |
+| Uno | 7 | 2 | 4 | 0 | 3 | 2 | 2 |
+| Nano | 7 | 2 | 6 | 0 | 3 | 2 | 2 |
+| Nucleo F303K8 | 6 | 1 | 4 | 1 | 3 | 2 | 2 |
 
----
+En las variantes ONLINE, algunos canales DI y DO desaparecen porque sus pines pasan a usarse para la tarjeta SD. Los demás números de canal no cambian. Cada placa informa sus cantidades con el comando de identidad (`0xEF`), que usa el ejemplo `Board_Info_Ex`.
 
-## Pines por defecto
+## Pinout por placa
 
-Los pines que usan los ejemplos y **Probar tarjeta** son distintos en cada placa. El firmware ya resuelve los internos; tú solo eliges el pin en el VI.
+Los números de canal son los que manda LabVIEW. Marcas usadas en las tablas:
 
-| Función | ESP32 | Arduino UNO / Nano | Nano ESP32 |
-|---|---|---|---|
-| NeoPixel (datos) | GPIO 25 | pin 6 | D2 (GPIO 5) |
-| Digital de prueba | GPIO 4 | pin 4 | D4 |
-| Analógico de prueba | GPIO 34 | A0 (= 14) | A0 |
-| PWM de prueba | GPIO 13 | pin 9 | D9 |
-| DAC | GPIO 26 | no tiene | no tiene |
+- `*`: ese canal DI comparte pin con una entrada analógica, así que el pin se puede leer como digital o como analógico (el modo cambia solo en cada lectura).
+- `(base)`: solo existe en la variante base. En las variantes ONLINE esos pines pasan a ser la tarjeta SD y DI y DO terminan antes; los demás números de canal no cambian.
+- `(ADC2)`: devuelve `-1` mientras el WiFi esté conectado (variantes ONLINE).
+- `(defecto)`: pin de la tira NeoPixel al arrancar; se cambia con el comando `0A`.
 
-El pin del NeoPixel se puede cambiar al compilar con la bandera `-DLV_NEOPIXEL_PIN=<n>` en el catálogo de placas, sin tocar el código.
+### ESP32 Wrover (Welcome Kit)
 
----
+<p align="center">
+  <img alt="Pinout de ESP32 Wrover" src="./imgs/lv_esp32_pinout_esp32_wrover.png" />
+</p>
 
-## Qué cambia según la placa
+| Canal | DI | DO | AI | AO | PWM | Servo | NeoPixel |
+|---|---|---|---|---|---|---|---|
+| 0 | GPIO0 | GPIO2 | GPIO36 | GPIO26 (DAC1) | GPIO4 | GPIO13 | GPIO25 (defecto) |
+| 1 | GPIO15 | GPIO19 (base) | GPIO39 |  | GPIO12 | GPIO14 | GPIO27 |
+| 2 | GPIO36 * | GPIO23 (base) | GPIO34 |  |  |  |  |
+| 3 | GPIO39 * |  | GPIO35 |  |  |  |  |
+| 4 | GPIO34 * |  | GPIO32 |  |  |  |  |
+| 5 | GPIO35 * |  | GPIO33 |  |  |  |  |
+| 6 | GPIO32 * |  |  |  |  |  |  |
+| 7 | GPIO33 * |  |  |  |  |  |  |
+| 8 | GPIO5 (base) |  |  |  |  |  |  |
+| 9 | GPIO18 (base) |  |  |  |  |  |  |
 
-### ADC
+- LCD I2C: SDA = GPIO21, SCL = GPIO22.
+- SD (solo ONLINE): SCK = GPIO18, MISO = GPIO19, MOSI = GPIO23, CS = GPIO5.
+- Todas las entradas analógicas son ADC1: funcionan aunque el WiFi esté encendido.
+- GPIO12 es pin de arranque: la carga conectada debe estar en bajo al encender. GPIO0 a tierra al encender activa el modo de carga.
+- No están disponibles en esta placa: GPIO16 y 17 (PSRAM), GPIO6 a 11 (flash).
 
-El firmware **siempre devuelve 0–4095**. El ADC de un ESP32 es de 12 bits; el de un UNO es de 10 bits (0–1023) y el firmware lo escala. Así un panel calibrado para ESP32 muestra lo mismo con un UNO.
 
-### DAC
+### Arduino Nano ESP32
 
-Solo el ESP32 clásico (WROOM/WROVER) tiene DAC real, y solo en el **GPIO 26** (el 25 queda reservado al NeoPixel). En el resto de las placas el comando responde `XX` en vez de inventar un valor.
+<p align="center">
+  <img alt="Pinout de Arduino Nano ESP32" src="./imgs/lv_esp32_pinout_nano_esp32.png" />
+</p>
 
-### PWM
+| Canal | DI | DO | AI | AO | PWM | Servo | NeoPixel |
+|---|---|---|---|---|---|---|---|
+| 0 | D0 | D9 | A0 |  | D4 | D7 | D2 (defecto) |
+| 1 | D1 | D12 (base) | A1 |  | D5 | D8 | D3 |
+| 2 | A0 * | D13 (base) | A2 |  | D6 |  |  |
+| 3 | A1 * |  | A3 |  |  |  |  |
+| 4 | A2 * |  | A6 (ADC2) |  |  |  |  |
+| 5 | A3 * |  | A7 (ADC2) |  |  |  |  |
+| 6 | A6 * (ADC2) |  |  |  |  |  |  |
+| 7 | A7 * (ADC2) |  |  |  |  |  |  |
+| 8 | D10 (base) |  |  |  |  |  |  |
+| 9 | D11 (base) |  |  |  |  |  |  |
 
-Resolución de 8 bits (0–255) en todas. En ESP32 es PWM por hardware a 1000 Hz, con un canal propio por pin (hasta 8 pines distintos). En AVR usa `analogWrite`, que **solo funciona en los pines con `~`** (3, 5, 6, 9, 10 y 11 en el UNO) y tiene frecuencia fija de unos 490 Hz o 980 Hz según el pin.
+- LCD I2C: A4 (SDA), A5 (SCL).
+- SD (solo ONLINE): SCK = D13, MISO = D12, MOSI = D11, CS = D10.
+- Sin DAC: la salida analógica responde `XX`.
 
-### NeoPixel
 
-Hasta **16 pixeles** en cadena. El orden de color es GRB (WS2812B). Si tu tira tiene menos, los índices sobrantes no iluminan nada.
+### Arduino Uno
 
-### Memoria en AVR
+<p align="center">
+  <img alt="Pinout de Arduino Uno" src="./imgs/lv_esp32_pinout_uno.png" />
+</p>
 
-El UNO y el Nano tienen 2 KB de RAM. El firmware cabe, pero si añades librerías propias al sketch puede quedarse justo. Revisa la línea `Global variables use … bytes (…%)` del registro al cargar: por encima de ~75 % la placa puede reiniciarse sola.
+| Canal | DI | DO | AI | AO | PWM | Servo | NeoPixel |
+|---|---|---|---|---|---|---|---|
+| 0 | D2 | D12 | A0 |  | D3 | D9 | D6 (defecto) |
+| 1 | D4 | D13 | A1 |  | D5 | D10 | D8 |
+| 2 | D7 |  | A2 |  | D11 |  |  |
+| 3 | A0 * |  | A3 |  |  |  |  |
+| 4 | A1 * |  |  |  |  |  |  |
+| 5 | A2 * |  |  |  |  |  |  |
+| 6 | A3 * |  |  |  |  |  |  |
 
----
+- LCD I2C: A4 (SDA), A5 (SCL). D0 y D1 son el USB.
+- La entrada analógica es de 10 bits y el firmware la escala a 0 a 4095.
+- El servo usa el Timer1, por eso D9 y D10 son solo servo y no se ofrecen como PWM.
+- Mientras se actualiza la tira NeoPixel se desactivan las interrupciones y el servo puede temblar un instante.
 
-## Drivers USB
 
-Casi todas las placas se reconocen solas en Windows 10/11. Si no aparece ningún puerto, instala el driver del chip USB-serie de tu placa:
+### Arduino Nano (ATmega328P)
 
-- **CH340** (muchos clones de Nano y ESP32 baratos): [descargar](https://sparks.gogo.co.nz/ch340.html)
-- **CP2102** (muchas ESP32 DevKit): [descargar](https://www.silabs.com/developers/usb-to-uart-bridge-vcp-drivers)
+<p align="center">
+  <img alt="Pinout de Arduino Nano" src="./imgs/lv_esp32_pinout_nano.png" />
+</p>
 
-Y usa siempre un cable USB **de datos**, no solo de carga.
+| Canal | DI | DO | AI | AO | PWM | Servo | NeoPixel |
+|---|---|---|---|---|---|---|---|
+| 0 | D2 | D12 | A0 |  | D3 | D9 | D6 (defecto) |
+| 1 | D4 | D13 | A1 |  | D5 | D10 | D8 |
+| 2 | D7 |  | A2 |  | D11 |  |  |
+| 3 | A0 * |  | A3 |  |  |  |  |
+| 4 | A1 * |  | A6 |  |  |  |  |
+| 5 | A2 * |  | A7 |  |  |  |  |
+| 6 | A3 * |  |  |  |  |  |  |
 
----
+Igual que el Uno, con dos entradas analógicas más (A6 y A7). Esos dos pines son solo analógicos: no están en la lista DI.
 
-Siguiente paso: [Configuración de Hardware](./Configuración-de-Hardware).
+
+### Nucleo F303K8
+
+<p align="center">
+  <img alt="Pinout de Nucleo F303K8" src="./imgs/lv_esp32_pinout_nucleo_f303k8.png" />
+</p>
+
+| Canal | DI | DO | AI | AO | PWM | Servo | NeoPixel |
+|---|---|---|---|---|---|---|---|
+| 0 | PA10 (D0) | PB3 (D13, LED) | PA0 (A0) | PA4 (A3, DAC1) | PA8 (D9) | PB5 (D11) | PB0 (D3) (defecto) |
+| 1 | PA9 (D1) |  | PA1 (A1) |  | PA11 (D10) | PB4 (D12) | PA12 (D2) |
+| 2 | PA0 * |  | PA3 (A2) |  | PB1 (D6) |  |  |
+| 3 | PA1 * |  | PA7 (A6) |  |  |  |  |
+| 4 | PA3 * |  |  |  |  |  |  |
+| 5 | PA7 * |  |  |  |  |  |  |
+
+- LCD I2C: PB7 (SDA, D4), PB6 (SCL, D5).
+- Reservados: PA2 y PA15 (puerto serie USB del ST-Link, que es el puerto del protocolo), PA13 y PA14 (SWD), PA5 y PA6 (unidos a PB7 y PB6 por puentes de la placa), PF0 y PF1 (reloj del ST-Link).
+
+
+## Notas por placa
+
+- **Entrada analógica:** siempre devuelve de 0 a 4095. En Uno, Nano y Nucleo el firmware escala la lectura de su ADC a ese rango.
+- **Salida analógica (DAC):** solo el ESP32 clásico y la Nucleo F303K8 tienen DAC real. En las demás placas el comando responde `XX`.
+- **ADC2 y WiFi:** en las variantes ONLINE, los pines ADC2 devuelven `-1` mientras el WiFi está conectado. En el ESP32 Wrover todas las entradas analógicas son ADC1, así que no se ven afectadas.
+- **Pines de arranque del ESP32:** GPIO0, 2, 12 y 15 afectan el arranque. No conectes cargas que los fuercen a un nivel al encender (GPIO12 en el PWM canal 1, por ejemplo).
+- **LCD I2C:** ESP32 Wrover usa SDA = GPIO21 y SCL = GPIO22. Nano ESP32, Uno y Nano usan A4 (SDA) y A5 (SCL). Nucleo F303K8 usa PB7 (SDA) y PB6 (SCL).
+- **NeoPixel:** hasta 16 pixeles. El pin por defecto es el canal 0 de la tabla NeoPixel; se puede cambiar con el comando `0x0A`.
+- **Uno y Nano:** tienen solo 2 KB de RAM y el servo ocupa el Timer1, por eso D9 y D10 son solo servo.
+- **Nano ESP32:** el firmware se compila con la numeración por GPIO, pero los nombres D2, A0, etc. siguen siendo los de la placa.
+
+## Placas no soportadas
+
+ESP32-C3, ESP32-C6, ESP32-S3 genéricas, ESP32 WROOM genéricas y Arduino MEGA no tienen firmware preparado en esta versión.

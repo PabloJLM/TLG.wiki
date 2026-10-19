@@ -2,426 +2,252 @@
 
 [Español](./FAQ)
 
-This section answers the most common questions about the LV_ESP32 framework.
-
----
-
 ## General
 
-### What is LV_ESP32?
+### What is LV_ESP32
 
-LV_ESP32 is an educational framework that connects LabVIEW with Arduino and ESP32 boards over a serial port. It gives you virtual instrumentation — digital pins, PWM, ADC, DAC, servos, NeoPixels, I2C LCD — without programming the board directly.
+An educational framework that connects LabVIEW to ESP32, Arduino and Nucleo boards over a serial port. It lets you use digital pins, PWM, analog inputs, DAC, servos, NeoPixels and I2C LCD without programming the board.
 
-### What user level is it designed for?
+### Who is it for
 
-- Engineering students learning virtual instrumentation
-- People with basic LabVIEW knowledge
-- Users who want to prototype quickly without writing C++
+Engineering students learning virtual instrumentation, and people with basic LabVIEW knowledge who want to prototype without writing C++.
 
-### Is it free?
+### Is it free
 
-Yes, under the MIT license: free to use, modify and distribute.
+Yes, under the MIT license.
 
-### What changed in this version?
+### What changed in this version
 
-The big change is how the firmware is uploaded:
+- LabVIEW sends **channel numbers** and the firmware maps them to each board pin. The same VI works on every board.
+- The firmwares come **precompiled** in `firmware\bin`. There is no need to install Arduino IDE, PlatformIO or arduino-cli.
+- The firmware is flashed with a window program (`tools\lv_gui.bat`) that uses the esptool, dfu-util and avrdude included in the project.
+- There is an ONLINE variant with WiFi, FTP and SD card for ESP32.
 
-- **esptool is gone.** It now uses **arduino-cli**, Arduino's official tool, embedded in the project.
-- **Real multi-board support.** The same protocol runs on ESP32 and on Arduino AVR (UNO, Nano, Mega) thanks to a hardware abstraction layer (`lv_hal.h`).
-- **Everything from a graphical interface.** You never need to open a terminal or PowerShell.
-
-**The communication protocol did not change.** VIs from previous versions keep working unmodified.
-
----
+VIs from earlier versions that sent the pin number are not compatible with the new protocol.
 
 ## Hardware
 
-### Which boards are compatible?
+### Which boards are compatible
 
-**Tested with the current firmware:**
+ESP32 Wrover, Arduino Nano ESP32, Nucleo F303K8, Arduino Uno and Arduino Nano. See [Compatible hardware](./Compatible_hardware). So far only the ESP32 Wrover has been tested on hardware; the rest compiles and is pending verification.
 
-| Board | Notes |
-|---|---|
-| ESP32-WROVER | Everything works. Main board for the demos. |
-| Arduino UNO R3 | No DAC. |
+### Are the pins the same on every board
 
-**Available in the catalog (configured, not yet verified on hardware):**
+No, but you do not need to worry: LabVIEW uses the channel number and each board maps it to its own pin. Check the table for your board to know where to connect.
 
-| Board | Notes |
-|---|---|
-| ESP32 Dev Module (WROOM) | Base board of the catalog. Worked fully with firmware v2. |
-| Arduino Nano | No DAC. Old bootloader. |
-| ESP32-S3 DevKit | No DAC. |
-| Arduino Nano ESP32 | Official Arduino board. No DAC. NeoPixel on a different pin. |
-| Arduino MEGA 2560 | No DAC. |
+### Why does an analog reading on an Uno have the same range as on an ESP32
 
-**Not currently supported:** ESP32-C3 and ESP32-C6 (RISC-V architecture, not in the catalog), and STM32 (the code exists but has not been tested on hardware).
+Because the firmware scales all readings to 0 to 4095.
 
-### What does "no DAC" mean?
+### What does it mean that a board has no DAC
 
-That board has no real digital-to-analog converter. The DAC command answers an error (`XX`) instead of an invented value, and the rest of the functions work normally. Only the classic ESP32 (WROOM/WROVER) has a real DAC, on GPIO26.
+It has no real digital-to-analog converter. The analog output command answers `XX` and the other functions work normally.
 
-### Are the pins the same on every board?
+### Which USB cable do I need
 
-No, which is why the firmware resolves them itself:
+A **data** cable. Charge-only cables cannot program the board.
 
-| | ESP32 | Arduino UNO | Nano ESP32 |
-|---|---|---|---|
-| NeoPixel | GPIO25 | pin 6 | D2 |
-| Test digital | GPIO4 | pin 4 | D4 |
-| Analog | GPIO34 | A0 (=14) | A0 |
-| PWM | GPIO13 | pin 9 | D9 |
-| DAC | GPIO26 | none | none |
+### Do I need to install drivers
 
-### Why does an Arduino UNO's ADC give the same values as an ESP32?
+Usually not. If the board does not appear as a COM port, install the [CH340](https://sparks.gogo.co.nz/ch340.html) or [CP2102](https://www.silabs.com/developers/usb-to-uart-bridge-vcp-drivers) driver according to the chip on your board.
 
-Because the firmware normalizes. The UNO's ADC is 10-bit (0–1023) and the ESP32's is 12-bit (0–4095); the firmware scales the UNO's so **every** board returns 0–4095. A panel calibrated for ESP32 shows the same connected to a UNO, without touching a single VI.
+### Can I use another ESP32 board
 
-### What USB cable do I need?
-
-A **data cable**, not charge-only. If you can transfer files between your phone and the PC with that cable, it works. Cheap charge-only cables only carry power and cannot program a board.
-
-### Do I need to install drivers?
-
-Usually not: Windows 10/11 installs them on its own. If the board does not appear in the port list:
-
-- **CH340**: for boards with a CH340G/CH340C chip — [download](https://sparks.gogo.co.nz/ch340.html)
-- **CP2102**: for boards with a CP2102 chip — [download](https://www.silabs.com/developers/usb-to-uart-bridge-vcp-drivers)
-
-### Can I use another ESP32 board (ESP32-CAM, M5Stack, TTGO…)?
-
-Maybe, but it is not validated. If the board uses the same `esp32:esp32` support you already installed, you only need to add an entry to the board catalog (see [How do I add a new board?](#how-do-i-add-a-new-board)); the firmware and the VIs do not change. Boards with their own peripherals may share pins with firmware functions.
-
-ESP32-C3 and ESP32-C6 boards use a different architecture (RISC-V) and are not in the catalog.
-
----
+It may work, but it is not validated: the firmware needs a channel table for that board and must be rebuilt.
 
 ## Software
 
-### What LabVIEW version do I need?
+### What do I need to install
 
-**Minimum:** LabVIEW 2025 Q1. **Recommended:** the latest.
+LabVIEW, NI-VISA and VIPM to install the package (or the unzipped project if you download a ZIP). You do not need to install Python: the project includes its own, and the flasher installs PyQt5 the first time (needs internet).
 
-LabVIEW Community Edition has not been thoroughly tested (limitations with VI Package Manager).
+### How do I flash the firmware
 
-### Do I need to install Arduino IDE or Python?
+Open `tools\lv_gui.bat`, choose the board and the port, and press **Flash firmware**. See [Hardware Configuration](./Hardware_Configuration).
 
-**No.** The project ships its own portable Python and downloads its own arduino-cli. Nothing is installed in your Windows profile: everything stays inside the project folder.
+### How do I update the firmware
 
-If you already have an arduino-cli installed on the system, **the project deliberately does not use it** — that way the version stays pinned and the folder stays portable.
+Repeat the flash. The new firmware overwrites the old one.
 
-### Do I need Arduino or C++ knowledge?
+### What do I do when I change boards
 
-No. Everything is handled from LabVIEW with graphical VIs.
+1. Flash the firmware of the new board.
+2. In LabVIEW choose the new port in the VISA resource.
+3. Check which pin each channel maps to on that board.
 
-### How do I upload the firmware?
+The VIs are the same.
 
-Double-click `tools\lv_gui.bat` (you can also launch it from your own VI, see [Hardware Configuration](./Hardware_Configuration#optional-open-the-window-from-labview)). A window opens with two options:
+### How do I know which firmware my board has
 
-1. **Instalar dependencias** (Install dependencies) — done once, needs internet. Downloads arduino-cli and your board's support.
-2. **Cargar firmware** (Upload firmware) — you pick the board and port, and click the button.
+With the identity command `EF` (example `Board_Info_Ex.vi`). It answers a line that starts with `LV,` and includes the variant, the version, the board and the channel count of each type. If it does not answer with that format, the board does not have this firmware.
 
-There is a second, separate window, `tools\lv_probe_gui.bat` (**Probar tarjeta**, Test board), that sends every protocol command to the board and checks the replies. It tells you in 30 seconds whether a problem is in the firmware or in the VI.
+### Do I need internet
 
-### How long does the first installation take?
+Only the first time you open the flasher, to install PyQt5.
 
-5 to 15 minutes. ESP32 support weighs about 1 GB. Arduino AVR is much faster. You only do it once.
+### Can I modify the firmware
 
-### Can I modify the firmware?
-
-Yes, it is open source. Keep in mind that modifying it can break compatibility with the VIs, and it is a good idea to keep a backup of the original.
-
-### How do I update the firmware?
-
-Repeat **Cargar firmware** (`tools\lv_gui.bat`). The new firmware overwrites the old one; there is nothing to erase first.
-
-### What do I do when I change board?
-
-1. If it is the first time you use that **family** (for example a UNO after only using ESP32), run **Instalar dependencias** choosing the new board.
-2. Run **Cargar firmware** choosing the new board and port.
-3. In LabVIEW, pick the new port in the VISA resource. The VIs are the same.
-4. Check the **pins**: they differ on each board (see [Compatible Hardware](./Compatible_hardware)).
-
-### How do I know which firmware my board has?
-
-With the identity command `0xEF`, which exists in every variant. It answers something like `LV,ESP32,2.1.0,-`: variant, firmware version and a last field that is always `-` for now. If it does not answer in that format, the board does not have this firmware or it needs to be uploaded again.
-
-### Do I need internet to use it?
-
-Only the first time, for **Instalar dependencias**. After that, uploading the firmware and using the VIs works offline. With the **portable ZIP** you do not even need that, because it already includes the tools and the support for the boards it was built with (see [Home](./Home-English#two-ways-to-get-the-project)).
-
----
+Yes, it is open source, but you need to build it with PlatformIO (the repository `platformio.ini` project). Modifying it may break compatibility with the VIs.
 
 ## Package installation
 
-### I can't find LV_ESP32 in VIPM
+### I cannot find LV_ESP32 in VIPM
 
-1. **Check your internet connection**: online installation needs it.
-2. **Update VIPM** to the latest version.
-3. **Local installation**: download the `.vip` from GitHub and install it with *File → Open Package File(s)*.
-4. **Check your LabVIEW version**: it must be 2025 Q1 or later.
+1. Check your internet connection: online installation needs it.
+2. Update VIPM to the latest version.
+3. Use the local installation: download the `.vip` from Releases and install it with File, Open Package File(s).
+4. Check your LabVIEW version: it must be 2025 Q1 or later.
 
 ### The installation stops or fails
 
-Common causes:
+Common causes: an antivirus blocks the installation, insufficient permissions (open VIPM as administrator), LabVIEW open during installation (close it) or low disk space.
 
-- An antivirus is blocking the installation
-- Insufficient permissions: open VIPM **as administrator**
-- LabVIEW open during installation: close it
-- Low disk space
+## The .bat files do not run
 
-### I installed the package but the configuration window cannot find the sketch
+### Windows blocked the file
 
-The `Config`, `firmware` and `tools` folders must end up **together, in the same folder**. **Ver estado** (in **Instalar dependencias**) must say it found the sketch; if it says it is missing, the installation is incomplete: reinstall the package.
+If you downloaded the project as a ZIP, Windows marks the files as coming from outside. Right-click the `.zip` before extracting, Properties, check **Unblock** and extract again.
 
----
+### SmartScreen shows a warning
 
-## .bat files do not run
+Press **More info** and then **Run anyway**.
 
-`.bat` files **are native to Windows** — they run with `cmd.exe`, which ships with every version. If one does not run, the cause is one of these:
+### The project is in OneDrive
 
-### 1. Windows blocked the file (the most common cause)
+Some files may be cloud-only. Right-click the folder and choose **Always keep on this device**.
 
-If you downloaded the project as a ZIP, Windows marks every extracted file as "from an external source" and blocks it from running.
+### The antivirus blocks it
 
-**Fix:** right-click the `.zip` file **before extracting** → Properties → check **Unblock** → OK → extract again.
+Add the project folder to the exclusions.
 
-If you already extracted it: right-click each `.bat` → Properties → **Unblock**.
+### The window opens and closes immediately
 
-### 2. SmartScreen shows "Windows protected your PC"
+The `.bat` ran but failed. Open PowerShell in the `tools` folder (Shift and right-click, **Open PowerShell window here**) and run the file from there to see the message. The most common cause is a missing `Config\python` folder because the project was copied incompletely.
 
-Click **More info** → **Run anyway**. This is normal for unsigned scripts.
+### The path has spaces
 
-### 3. The project is in OneDrive and the files are "online-only"
+If you call the `.bat` from LabVIEW, the path must be quoted.
 
-If the folder is synced with OneDrive, some files may exist only as a placeholder and not on disk. They show a cloud icon.
+## Flashing problems
 
-**Fix:** right-click the project folder → **Always keep on this device**. Wait for the download to finish.
+### "Failed to connect" or the flash fails
 
-### 4. Antivirus blocked it
+1. Close everything that may have the port open (serial monitors, LabVIEW VIs).
+2. Try another cable, a data one.
+3. On some ESP32 boards you must hold the BOOT button when starting the flash.
+4. Try another USB port, preferably one directly on the computer rather than an unpowered hub.
 
-Some antivirus programs block `.bat` files that launch Python. Add the project folder to the exclusions.
+### "Access is denied" or the port is busy
 
-### 5. The window opens and closes immediately
+Another program has the port. Close it.
 
-It means the `.bat` did run but failed inside. To see the error, open the `tools` folder, hold **Shift + right-click** on an empty spot → **Open PowerShell window here**, and type the file name. The message will stay on screen.
+### Nano ESP32 does not flash
 
-The most frequent cause here is a missing `Config\python` folder (the project was copied incompletely).
+Put the board in DFU mode (double-tap the RESET button) and repeat the flash.
 
-### 6. The path has spaces
+### Nucleo F303K8
 
-If you call the `.bat` from LabVIEW, the path **must be in quotes**:
+The flash copies the file to the `NODE_F303K8` drive. If the drive does not appear, reconnect the board.
 
-```
-"C:\path\to\project\tools\lv_gui.bat"
-```
+### Arduino Nano does not flash
 
----
+Nanos with the old bootloader use 57600 baud. The program already uses it for the Nano; if your board is a newer one, try the Uno option.
 
-## The firmware does not install
+### The firmware flashes but the board does not answer the ping
 
-### "arduino-cli missing" or "core missing"
-
-You have not run **Instalar dependencias**, or it failed halfway. Open it and let it finish. It needs internet.
-
-### The download fails or stops halfway
-
-Check your connection. If you are on an institutional network with a proxy or firewall, it may be blocking GitHub — try another network.
-
-### "Upload failed" / "Failed to connect"
-
-1. **Close everything that may have the port open**: Arduino IDE, serial monitors, and any LabVIEW VI that opened the connection.
-2. **Try another cable** — a data one.
-3. On some ESP32 boards you must **hold the BOOT button** as the upload starts.
-4. **Try another USB port**, preferably one directly on the PC and not on an unpowered hub.
-
-### "Access is denied" or "the port is busy"
-
-Another program has the port. Close Arduino IDE, serial monitors and any running VIs.
-
-### The firmware uploads but the board does not answer PING
-
-Unplug and replug the USB and test again with **Probar tarjeta**. If it still does not respond, upload the firmware again.
-
-### Compilation fails with "not installed" or "3rd party"
-
-That board's support is missing. Open **Instalar dependencias** and select the correct board.
-
----
+Unplug and replug the USB and repeat. If it is still the same, flash the firmware again.
 
 ## Usage and functionality
 
-### How does the protocol work?
+### How does the protocol work
 
-A command byte, its parameters, and always a two-byte reply:
+A command byte, its parameters, and almost always two response bytes (`AA` success, `XX` error). See [Communication](./LabVIEW-ESP32-Communication).
 
-```
-LabVIEW  ── VISA serial ──>  0x01 [pin][value]  ──>  board
-LabVIEW  <──────────────     'A' 'A'            <──
-```
+### Can I control several boards from one VI
 
-`AA` means it went well; `XX` means an error or that the board cannot do it. The only exceptions are digital read (returns `A` plus the value) and analog read (returns the number as text).
+Yes. Open a separate connection for each board, each on its own port, and close them when done.
 
-It is open and only two bytes: any language that opens a serial port can speak it. This project's tests are written in Python. Full detail in [Communication](./LabVIEW-ESP32-Communication).
+### What is the maximum speed
 
-### What about WiFi/MQTT?
+115200 baud. In practice 100 to 500 readings per second are reached, limited by USB and LabVIEW. It is enough for temperature, light or position, but not for audio or vibration.
 
-They are not in this version.
+### Can I read several sensors at once
 
-### Can I control several boards from a single VI?
+Readings are sequential. Use a loop in LabVIEW; the speed is shared among the sensors.
 
-Yes:
+### Do NeoPixels work on any pin
 
-1. Open a separate connection for each board, each on its own COM port
-2. Keep the references separate
-3. Close each connection when you finish
+Each board has two pin options for the strip, chosen with command `0A`. Up to 16 pixels are supported.
 
-### What is the maximum speed?
+### What is the ONLINE variant
 
-The baud rate is **115200**. In practice you reach **100 to 500 Hz** of reading rate, limited by the USB round trip and LabVIEW, not by the board.
-
-For temperature, light, pressure or position it is plenty. For audio or vibration it is not — there you need to process locally on the board.
-
-### Can I read several sensors at once?
-
-Reads are **sequential**, not simultaneous: the board processes one command at a time. Use a loop in LabVIEW and keep in mind the total speed is shared among the sensors.
-
-### Do NeoPixels work on any pin?
-
-The pin is predefined per board (GPIO25 on ESP32, pin 6 on AVR) and can be changed at build time, without editing the code, with a flag in the board catalog.
-
-The firmware supports up to **16 pixels** in a chain. If your strip has fewer, nothing happens: the extra indexes simply do not light.
-
----
+An ESP32 firmware that adds WiFi, an FTP server and an SD card. It is flashed like the normal firmware and uses commands `C1` to `C6`. In it, the SD pins are no longer available as DI and DO, and ADC2 pins return `-1` while WiFi is connected.
 
 ## Common problems
 
 ### A VI takes several seconds to respond
 
-Almost always it is the **VISA Read waiting for more bytes than the board is going to send**, until the session timeout expires.
+Almost always the VISA Read is waiting for more bytes than the board sends. For almost every command the byte count must be exactly 2; for analog, identity and status, use a read up to the newline (`CMDLinea.vi`).
 
-Check the **byte count** terminal of the VISA Read: for almost every command it must be exactly **2**. If it says something else, the Read keeps waiting for bytes that never arrive.
+### Timeout error
 
-If the delay also affects the Stop button of a While Loop, that is nearly conclusive proof: the blocked call prevents the loop from checking the stop condition.
+Check the COM port, that the firmware is flashed, that the cable is a data one and that no other program uses the port. Use a timeout of at least 1000 ms.
 
-**Elimination test:** run **Probar tarjeta**. If everything responds quickly there, the firmware is fine and the problem is in the VI.
+### The board answers XX to everything
 
-### "Timeout error" when running a VI
+The most common cause is a malformed byte. If you use numeric controls in hexadecimal, `F0` is a single value; do not split it into two boxes.
 
-1. **Wrong COM port** — check which one it is in the port list
-2. **Firmware not uploaded** — upload it and verify with Probar tarjeta
-3. **Charge-only USB cable** — try another
-4. **Another program using the port** — close Arduino IDE and serial monitors
-5. **Timeout too short** — 1000 ms minimum recommended
+### Error 1073676294 in VISA Read
 
-### The COM port changed number
+It is the warning `0x3FFF0006` (the maximum byte count was reached). It is not an error. The same goes for `0x3FFF0005` (the termination character was found).
 
-Windows reassigns the number when you replug the USB, especially with CH340 and CP2102 chips.
+### The COM port number changed
 
-Always use the **VISA resource dropdown** on the front panel, never a hand-typed COM. If the dropdown does not show the board, click **Refresh** inside the same dropdown.
+Windows may reassign it on reconnect. Always use the VISA resource selector and press **Refresh** if it does not appear.
 
-### LabVIEW no longer sees the board after unplugging the USB while running
+### LabVIEW does not see the board after unplugging the USB
 
-NI-VISA caches the resource list and the entry is left orphaned. In order:
+1. **Refresh** in the VISA resource selector.
+2. Reconnect the USB, wait 3 seconds and Refresh again.
+3. Close LabVIEW completely and open it again.
+4. In NI MAX, select Devices and Interfaces and press F5.
 
-1. **Refresh** inside the VISA resource dropdown in the VI
-2. Unplug and replug the USB, wait 3 seconds, Refresh again
-3. **Close LabVIEW completely and open it again** — this frees the stuck VISA session
-4. In NI MAX: select *Devices and Interfaces* and press **F5**
-5. Device Manager → *Ports (COM & LPT)* → right-click the port → **Disable device**, wait 2 seconds, **Enable device**
+### ADC values are noisy
 
-### Error 267 when opening the configuration interface from LabVIEW
-
-It happens in `System Exec.vi` when the **working directory** terminal is wired to an **empty** string. Windows treats the empty string as an invalid directory, not as "unspecified".
-
-**Fix:** leave that terminal **completely unwired**, or wire it to the project root folder (no quotes and no trailing slash).
-
-### The Arduino UNO or Nano resets on its own or acts strangely
-
-The UNO and Nano have only 2 KB of RAM. Check the **Cargar firmware** log for the line `Global variables use … bytes (…%) of dynamic memory`. If it goes above **75 %**, the board is tight and may reset. It usually happens when libraries or variables were added to the sketch.
-
-### ADC values are noisy or unstable
-
-1. Filter in LabVIEW (moving average)
-2. A 0.1 µF capacitor between the ADC pin and GND
-3. Avoid long wires: they act as antennas
-4. Do not power sensors from the board's pins; use a stable supply
-5. The ESP32 ADC is **not linear near zero** — calibrate it with two known points if you need accuracy
+Filter in LabVIEW (moving average), add a 0.1 uF capacitor between the pin and GND, use short wires and power sensors from a stable supply. The ESP32 ADC is not linear near zero.
 
 ### The servo moves erratically
 
-1. **Insufficient power** — do not power the servo from the board; use an external 5 V supply with a common GND
-2. **Angle out of range** — it must be between 0 and 210°
-3. **Commands too close together** — add a small delay between positions
+Power the servo from an external 5 V supply with common ground, use angles from 0 to 180 and leave a small delay between commands.
 
 ### The I2C LCD shows nothing
 
-1. Check the I2C address (usually 0x27 or 0x3F)
-2. Check SDA and SCL
-3. Adjust the contrast potentiometer
-4. Check that the backlight turns on
+Check the I2C address (0x27 or 0x3F), the SDA and SCL connections, the contrast potentiometer and the backlight.
 
-### The NeoPixel lights but always white
+### The NeoPixel always lights white
 
-Some modules sold as WS2812B have a fourth white channel (SK6812-type) and expect 4 bytes per pixel instead of 3. The resulting offset makes everything look white regardless of the color sent.
+Some strips sold as WS2812B are actually four-channel (SK6812 type) and get out of sync with three bytes per pixel. Also confirm how many LEDs are really soldered: if the chain is broken at some point, the following ones do not light.
 
-Before touching anything, confirm how many LEDs are **actually soldered** on the strip: if you send color to 10 pixels and only 3 light up, probably only 3 chips are mounted — the chain is physically cut where one is missing, because each chip retransmits the signal to the next.
+### The Arduino Uno or Nano resets by itself
 
----
+They have only 2 KB of RAM. Avoid adding libraries or large variables to the firmware.
 
 ## Development and contributions
 
-### How do I add a new board?
+### How do I report a bug
 
-About five lines in the board catalog (`BOARDS` in `tools/lv_core.py`): name, FQBN, core, libraries and build flags. You do not need to touch the firmware or the VIs.
+On GitHub Issues or by email to pablo.lopezmazariegos@galileo.edu. Include the LabVIEW version, board, steps to reproduce and screenshots if possible.
 
-### How do I add a new function?
+### Can I contribute
 
-A new `case` in the firmware with a free command code, and the LabVIEW VI that calls it. The rest of the protocol is untouched.
+Yes: features, fixes, documentation, examples and translations. Write to pablo.lopezmazariegos@galileo.edu to coordinate.
 
-### How do I report a bug?
+### Can I use it in commercial projects
 
-1. **GitHub Issues**: [create an issue](../../issues)
-2. **Email**: pablo.lopezmazariegos@galileo.edu
-
-Include LabVIEW version, board model, steps to reproduce and screenshots if possible. If you can, attach the output of **Probar tarjeta**: it immediately tells you whether the problem is in the firmware or the VI.
-
-### Can I contribute?
-
-Yes. New functions, bug fixes, documentation, examples and translations are welcome. Write to pablo.lopezmazariegos@galileo.edu to coordinate.
-
----
+Yes, the MIT license allows it. Keep credit to the authors. The project is provided as is, without warranty.
 
 ## Support
 
-### Where can I get help?
+Universidad Galileo students: consult your instructor first. Other users: email or GitHub Issues, after checking this FAQ.
 
-**Universidad Galileo students:** ask your instructor first. Email: pablo.lopezmazariegos@galileo.edu
-
-**Other users:** email or GitHub Issues. Check this FAQ and the documentation first.
-
----
-
-## Additional resources
-
-### Where can I find more examples?
-
-- [Examples section](./Examples)
-- The package's `Examples` folder, with VIs ready to open
-
-### Is there a user community?
-
-For now the project is in an educational phase within Universidad Galileo. There are plans to open a broader community in the future.
-
-### Are there video tutorials?
-
-There are no official video tutorials yet; they are planned for future versions.
-
-### Can I use it in commercial projects?
-
-Yes, the MIT license allows it. Keep credit to the original authors. The project is provided "as is", without warranties.
-
----
-
-**Did not find your answer?**  
-Email: pablo.lopezmazariegos@galileo.edu
+Contact: pablo.lopezmazariegos@galileo.edu
