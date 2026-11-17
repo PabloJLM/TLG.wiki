@@ -1,0 +1,71 @@
+# CamiLab, editor visual de bloques
+
+[English](./CamiLab_English)
+
+El nombre **CamiLab** es provisional. Es un editor visual en Python, con la idea de LabVIEW, para armar instrumentos que hablan con la placa sin escribir código. Se abre con `scripts\CamiLab.bat` (ver [Herramientas de escritorio](./Herramientas)).
+
+## Qué es un instrumento
+
+Cada instrumento tiene dos vistas, que se alternan con el botón **Panel y Diagrama**.
+
+- **Panel frontal.** Es lo que ve quien usa el instrumento. Tiene controles (perillas, deslizadores, interruptores) e indicadores (números, LED, medidores, barras y gráficas) en una cuadrícula que se puede reorganizar.
+- **Diagrama de bloques.** Es la lógica. Se arrastran bloques desde la paleta y se cablean de terminal a terminal. Al pasar el mouse sobre un bloque o una terminal, la ayuda contextual explica qué hace.
+
+Un instrumento se guarda en un archivo `.cami`. Se ejecuta con **Ejecutar** y se detiene con **Abortar**. El **Monitor del protocolo** muestra los comandos enviados en hexadecimal y las respuestas de la placa, lo cual sirve para entender qué manda cada bloque.
+
+## Bloques
+
+La paleta tiene 77 elementos agrupados por categoría.
+
+| Categoría | Contenido |
+|---|---|
+| **LV_ESP32** | Abrir y Cerrar puerto, escribir y leer digital, leer analógico, escribir analógico (DAC), generador DAC y detenerlo, PWM, servo, NeoPixel (toda la tira o un píxel), pin de NeoPixel, estado del generador DAC y LCD |
+| **Diagnóstico** | Ping, con tiempo de respuesta, e identidad de la placa |
+| **WiFi y FTP** | Guardar WiFi, conectar, desconectar, estado, guardar usuario de FTP y encender el FTP con la SD. Solo con el firmware ONLINE |
+| **Numérico** | Constante, sumar, restar, multiplicar, dividir, valor absoluto, raíz, redondear, aleatorio, escalar (m·x + b) y mapear rango |
+| **Comparación** | Mayor, menor, mayor o igual, menor o igual, igual, distinto, en rango y seleccionar |
+| **Booleano** | Constante, AND, OR, XOR y NOT |
+| **Arreglos** | Tamaño, índice, promedio, máximo, mínimo y agregar |
+| **Tiempo** | Esperar (ms) y tiempo transcurrido |
+| **Texto** | Constante, número a texto y concatenar |
+| **Archivo** | Escribir CSV |
+| **Estructuras** | While Loop, For Loop y Case, con shift registers y túneles |
+
+Los bloques de la placa se conectan con el cable **sesión**, que sale de Abrir puerto. Ese cable también marca el orden en que se ejecutan los comandos. Los cables cambian de color según el tipo de dato.
+
+El bloque Abrir puerto acepta un puerto serie, la opción **SIM** para usar la placa simulada, o el puerto definido en el proyecto.
+
+## Ejemplos
+
+En **Archivo, Ejemplos** hay 9 instrumentos listos para abrir y ejecutar. Cada uno trae una nota con las conexiones que necesita.
+
+| Ejemplo | Qué muestra |
+|---|---|
+| Leer voltaje (AI) | Leer una entrada analógica y mostrar el voltaje |
+| Prender un LED (DO) | Una salida digital controlada desde el panel |
+| Alarma por umbral | Comparar una lectura con un límite y avisar |
+| Termómetro LM35 (escala) | Convertir voltaje a temperatura con el bloque escalar |
+| Filtro con shift register | Un filtro exponencial que guarda el valor anterior en un shift register |
+| Barrido DAC y curva (For) | Un For Loop que barre la salida y grafica la curva |
+| Data logger CSV | Guardar lecturas en un archivo |
+| Manual y automático (Case) | Una estructura Case que cambia de modo |
+| Color en NeoPixel | Elegir un color en el panel y mandarlo a la tira |
+
+Los 9 se probaron en el simulador. Para usarlos con una placa real hay que elegir el puerto en el bloque Abrir puerto.
+
+## Proyectos
+
+Un proyecto es un archivo `.camp` que agrupa varios instrumentos. Guarda el nombre, la placa y el puerto, una lista de instrumentos `.cami` y notas. El botón **Probar conexión** lee la placa y muestra su Vref y los pines de cada canal.
+
+## Opciones
+
+- **Tema** claro, oscuro o personalizado, en el menú Ver.
+- **Idioma** español o inglés, en el menú Herramientas.
+- **Asociar archivos .cami y .camp** hace que al abrir uno de esos archivos se abra CamiLab.
+- El menú **Herramientas** abre el Hub, el Flasher y Probe.
+
+## Límites
+
+- CamiLab ejecuta el diagrama en la computadora y manda un comando serie por cada bloque de la placa. La velocidad depende del puerto serie, igual que en el Hub, y no sirve para señales rápidas.
+- Los bloques de WiFi y FTP solo se han probado contra el simulador, que imita el firmware ONLINE con valores inventados. La clave del WiFi queda escrita en el archivo del instrumento.
+- Solo se ha verificado con la ESP32 Wrover. Ver [Herramientas de escritorio](./Herramientas).

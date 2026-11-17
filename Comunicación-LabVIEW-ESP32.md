@@ -91,6 +91,53 @@ Estado del WiFi: 0 apagado, 1 conectando, 2 conectado, 3 fallo. Estado del FTP: 
 
 El FTP expone la tarjeta SD: el cliente es la computadora (Explorador de Windows, FileZilla, etc.).
 
+## Comandos del generador de funciones del DAC
+
+Hacen que la placa genere la onda sola, así que la frecuencia ya no depende de la velocidad del serial. Funcionan en la ESP32 Wrover. Las demás placas responden `XX`. El firmware actualiza el DAC a 20 000 muestras por segundo (`LV_GEN_FS`) y exige al menos 10 muestras por periodo, así que la frecuencia máxima es 2 kHz. Estos valores salen de la implementación y todavía no están medidos en hardware, el comando `D2` informa los reales.
+
+| Comando | Función | Bytes enviados | Respuesta |
+|---|---|---|---|
+| `D0` | Iniciar o cambiar la onda | `D0 canal forma f3 f2 f1 f0 amp off duty` | `AA` o `XX` (usa `CMD2.vi`) |
+| `D1` | Detener, el DAC queda en 0 | `D1 canal` | `AA` o `XX` (usa `CMD2.vi`) |
+| `D2` | Estado | `D2 canal` | Línea `activo,forma,mHz,fs,mHzMax` (usa `CMDLinea.vi`) |
+
+- `forma` es 0 senoidal, 1 triangular, 2 cuadrada y 3 diente de sierra.
+- `f3 f2 f1 f0` es la frecuencia en milihertz como entero de 32 bits, byte más significativo primero. Por ejemplo, 1 Hz es 1000, o sea `00 00 03 E8`.
+- `amp` es la amplitud pico a pico y `off` el centro de la onda, ambos en cuentas del DAC de 0 a 255 (voltaje = cuentas × Vref / 255). Si la onda se sale de 0 a 255 se satura.
+- `duty` va de 1 a 99 y solo se usa en la cuadrada.
+- `D0` con la onda ya activa cambia los parámetros sin reiniciar la fase.
+- `XX` significa canal sin DAC, forma inválida o frecuencia fuera de rango (menos de 1 mHz o más del máximo que informa `D2`).
+- En `D2`, `mHz` es la frecuencia real lograda (el paso de fase es entero, así que puede diferir un poco de la pedida), `fs` las muestras por segundo y `mHzMax` la frecuencia máxima aceptada. Con un canal inválido responde `-2`.
+- Mientras el generador está activo, no escribas en ese mismo canal con el comando `06`, o se pelean por el DAC. Detén primero con `D1`.
+
+## Ejemplos de trama
+
+Todos los bytes en hexadecimal. `F0` es un solo byte, no se separa en `F` y `0`. La respuesta `AA` son los bytes `41 41` y `XX` son `58 58`. La lectura digital contesta `A1` o `A0` en ASCII, o sea `41 31` o `41 30`. La última columna dice qué VI interno usar para enviarlo.
+
+| Qué hace | Se envía | Respuesta | VI interno |
+|---|---|---|---|
+| Digital write, canal 0 en alto | `01 00 01` | `AA` | `CMD2` |
+| Digital read, canal 2 | `02 02 00` | `A1` o `A0` | `CMD2` |
+| NeoPixel, toda la tira en rojo | `03 FF 00 00` | `AA` | `CMD2` |
+| NeoPixel, píxel 5 en verde | `04 05 00 FF 00` | `AA` | `CMD2` |
+| Analog read, canal 0 | `05 00` | `2048` y salto de línea | `CMDLinea` |
+| Analog write (DAC), canal 0 a la mitad | `06 00 80` | `AA` | `CMD2` |
+| PWM, canal 0 al 50 % | `07 00 80` | `AA` | `CMD2` |
+| Servo, canal 0 a 90 grados | `08 00 5A` | `AA` | `CMD2` |
+| LCD en 0x27, columna 0, fila 1, texto `Hola` | `09 27 00 01 04 48 6F 6C 61` | `AA` | `CMD2` |
+| NeoPixel, cambiar a la opción de pin 1 | `0A 01` | `AA` | `CMD2` |
+| Identidad | `EF` | línea `LV,...` | `CMDLinea` |
+| Ping | `F0` | `AA` | `CMD2` |
+| Generador, seno, canal 0, 1 Hz, amp 200, off 128, duty 50 | `D0 00 00 00 00 03 E8 C8 80 32` | `AA` | `CMD2` |
+| Generador, parar canal 0 | `D1 00` | `AA` | `CMD2` |
+| Generador, estado canal 0 | `D2 00` | línea de estado | `CMDLinea` |
+| WiFi, guardar SSID `lab` y clave `12345678` | `C1 03 08 6C 61 62 31 32 33 34 35 36 37 38` | `AA` | `CMD2` |
+| WiFi y FTP, estado | `C3` | línea de estado | `CMDLinea` |
+
+En el LCD, `27` es la dirección I2C tal cual y `04` es el largo del texto. En el generador, 1 Hz son 1000 mHz, o sea `00 00 03 E8`. En `C1`, `03` y `08` son los largos del SSID y de la clave, y después van los dos textos completos en ASCII.
+
+El programa **Tester** (`scripts\Tester.bat`) arma estas tramas y muestra la respuesta en hexadecimal, y sirve para comprobar un comando antes de hacer el VI.
+
 ## Construir un comando en LabVIEW
 
 1. Arma un arreglo de bytes (U8) con el comando y sus parámetros.

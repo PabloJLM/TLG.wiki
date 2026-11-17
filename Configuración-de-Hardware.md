@@ -8,7 +8,7 @@ Esta página explica cómo cargar el firmware en la placa y comprobar que respon
 
 - Una placa de la lista de [Hardware compatible](./Hardware_compatible).
 - Un cable USB **de datos** (no solo de carga).
-- Windows con el proyecto descomprimido.
+- Windows con el proyecto descomprimido (en Linux y macOS se usa `scripts/lv.sh`, ver [Herramientas de escritorio](./Herramientas)).
 - Internet solo la primera vez que se abre el programa de carga (instala PyQt5).
 
 Si la placa no aparece como puerto COM, instala el driver de su chip: [CH340](https://sparks.gogo.co.nz/ch340.html) o [CP2102](https://www.silabs.com/developers/usb-to-uart-bridge-vcp-drivers).
@@ -16,8 +16,8 @@ Si la placa no aparece como puerto COM, instala el driver de su chip: [CH340](ht
 ## Cargar el firmware
 
 1. Conecta la placa por USB.
-2. Abre `tools\lv_gui.bat` con doble clic. La primera vez instala PyQt5 y puede tardar un momento.
-3. En la ventana, elige la **placa** y el **puerto**.
+2. Abre `scripts\Flasher.bat` con doble clic. La primera vez instala PyQt5 y puede tardar un momento. En la ventana inicial elige **Cargar firmware**.
+3. En la ventana de carga, elige la **placa** y el **puerto**.
 4. Presiona **Cargar firmware**. El registro muestra la salida de la herramienta de carga, igual que una terminal.
 5. Al terminar, el programa envía un ping a la placa. Debe responder `AA`.
 
@@ -42,10 +42,12 @@ Las herramientas están en `Config\flashtools` (`esptool`, `dfu-util` y `avrdude
 
 ## Probar la placa
 
-Con el firmware cargado puedes comprobar la comunicación de dos maneras:
+Con el firmware cargado puedes comprobar la comunicación de varias maneras:
 
 1. **Ping desde el programa de carga:** al terminar la carga debe aparecer `AA`.
 2. **Desde LabVIEW:** abre el VI `Interno\Probador.vi` o cualquiera de los ejemplos, elige el puerto en el recurso VISA y ejecútalo. Para comprobar qué firmware tiene la placa, usa el ejemplo `Ejemplos\Avanzados\Board_Info_Ex.vi`.
+3. **Sin LabVIEW:** `scripts\Probe.bat` corre una serie de pruebas del protocolo y `scripts\Tester.bat` manda comandos sueltos y muestra la respuesta en hexadecimal.
+4. **Con el Hub:** `scripts\Hub.bat` conecta a la placa y muestra su identidad y su Vref. Ver [Herramientas de escritorio](./Herramientas).
 
 ## Si algo falla
 

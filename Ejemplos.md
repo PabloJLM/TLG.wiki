@@ -37,7 +37,7 @@ Carpeta `Ejemplos\Avanzados`.
 | `Analog_to_PWM_Ex.vi` | Convertir una lectura analógica en una señal PWM |
 | `Analog_Logger_Ex.vi` | Registrar una señal analógica en el tiempo |
 | `Function_Generator_Ex.vi` | Generar una señal (seno, cuadrada, etc.) en una salida de la placa |
-| `Accelerometer_3D_Ex.vi` | Leer un acelerómetro analógico de tres ejes y mostrar la orientación en 3D |
+| `Accelerometer_3D_Ex.vi` | Leer un acelerómetro analógico de tres ejes y mostrar la orientación en 3D (en preparación, todavía no está en el paquete) |
 | `Board_Info_Ex.vi` | Consultar la identidad de la placa y su cantidad de canales |
 
 Algunos ejemplos avanzados están en preparación; el contenido y los títulos pueden cambiar.
@@ -52,6 +52,8 @@ Algunos ejemplos avanzados están en preparación; el contenido y los títulos p
 
 Si necesitas enviar un comando que no tiene VI, usa `Interno\CMD2.vi` (respuesta de 2 bytes) o `Interno\CMDLinea.vi` (respuesta hasta el salto de línea) con los bytes del protocolo ([Comunicación](./Comunicación-LabVIEW-ESP32)).
 
----
+## Ejemplos sin LabVIEW
+
+[CamiLab](./CamiLab) trae 9 instrumentos de ejemplo hechos con bloques, que corren en el simulador y en la placa. Cubren lectura de voltaje, salida digital, alarma por umbral, termómetro LM35, filtro, barrido del DAC, registro en CSV, estructura Case y NeoPixel.
 
 Ver también: [Funciones Disponibles](./Funciones-Disponibles) y [FAQ](./FAQ)

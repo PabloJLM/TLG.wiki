@@ -18,6 +18,13 @@ VIs used by the examples. All of them take the VISA resource and the channel num
 | `Analog_Write.vi` | Writes a value from 0 to 255 to the DAC (boards with DAC only) |
 | `PWM_Write.vi` | Writes a duty cycle from 0 to 255 at 1 kHz to a PWM channel |
 
+## Avanzadas
+
+| VI | What it does |
+|---|---|
+| `Neopixel_All.vi` | Sets one color on the whole NeoPixel strip |
+| `Neopixel_Sel.vi` | Sets a color on a single pixel of the strip |
+
 ## Interno
 
 Support VIs used by the others. Students should not modify them.
@@ -39,7 +46,10 @@ The firmware offers more functions than the basic VIs. They are used by sending 
 | NeoPixel, all or one | `03`, `04`, `0A` | `Neopixel_Control_Ex.vi` |
 | 16x2 I2C LCD | `09` | `LCD_I2C_Ex.vi` |
 | Board identity | `EF` | `Board_Info_Ex.vi` |
-| WiFi, FTP and SD (ONLINE) | `C1` to `C6` | in development |
+| Function generator on the DAC (ESP32 Wrover only) | `D0`, `D1`, `D2` | `Function_Generator_Ex.vi` |
+| WiFi, FTP and SD (ONLINE) | `C1` to `C6` | no VI, handled from the Flasher and the Tester |
+
+Any command can be sent with `CMD2.vi` and `CMDLinea.vi`. There are byte examples in [Communication](./LabVIEW-ESP32-Communication#frame-examples).
 
 ## Conventions
 

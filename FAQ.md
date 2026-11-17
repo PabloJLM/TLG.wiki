@@ -20,8 +20,10 @@ Sí, bajo licencia MIT.
 
 - LabVIEW manda **números de canal** y el firmware los traduce al pin de cada placa. El mismo VI sirve en todas las placas.
 - Los firmwares vienen **ya compilados** en `firmware\bin`. No hace falta instalar Arduino IDE, PlatformIO ni arduino-cli.
-- Se carga el firmware con un programa con ventana (`tools\lv_gui.bat`) que usa esptool, dfu-util y avrdude incluidos en el proyecto.
+- Se carga el firmware con un programa con ventana (`scripts\Flasher.bat`) que usa esptool, dfu-util y avrdude incluidos en el proyecto.
 - Hay una variante ONLINE con WiFi, FTP y tarjeta SD para ESP32.
+- Hay un generador de funciones por hardware en el DAC de la ESP32 Wrover.
+- Hay herramientas de escritorio en Python, el Hub y CamiLab (nombres provisionales), y programas para probar la placa sin LabVIEW (Probe y Tester). Ver [Herramientas de escritorio](./Herramientas).
 
 Los VIs de versiones anteriores que mandaban el número de pin no son compatibles con el protocolo nuevo.
 
@@ -59,11 +61,11 @@ Puede funcionar, pero no está validada: el firmware necesita una tabla de canal
 
 ### Qué necesito instalar
 
-LabVIEW, NI-VISA y VIPM para instalar el paquete (o el proyecto descomprimido si lo descargas como ZIP). Python no hace falta instalarlo: el proyecto trae su propio Python y el programa de carga instala PyQt5 la primera vez (requiere internet).
+LabVIEW, NI-VISA y VIPM para instalar el paquete (o el proyecto descomprimido si lo descargas como ZIP). Python no hace falta instalarlo: el proyecto trae su propio Python y las herramientas de escritorio instalan PyQt5 la primera vez (requiere internet).
 
 ### Cómo cargo el firmware
 
-Abre `tools\lv_gui.bat`, elige la placa y el puerto, y presiona **Cargar firmware**. Ver [Configuración de Hardware](./Configuración-de-Hardware).
+Abre `scripts\Flasher.bat`, elige la placa y el puerto, y presiona **Cargar firmware**. Ver [Configuración de Hardware](./Configuración-de-Hardware).
 
 ### Cómo actualizo el firmware
 
@@ -83,11 +85,23 @@ Con el comando de identidad `EF` (ejemplo `Board_Info_Ex.vi`). Responde una lín
 
 ### Necesito internet
 
-Solo la primera vez que abres el programa de carga, para instalar PyQt5.
+Solo la primera vez que abres una herramienta de escritorio (carga, Hub o CamiLab), para instalar PyQt5.
 
 ### Puedo modificar el firmware
 
 Sí, es código abierto, pero necesitas compilarlo con PlatformIO (proyecto `platformio.ini` del repositorio). Modificarlo puede romper la compatibilidad con los VIs.
+
+### Puedo usar la placa sin LabVIEW
+
+Sí. El Hub ofrece instrumentos virtuales y CamiLab un editor de bloques, los dos en Python y con el mismo protocolo. Ver [Herramientas de escritorio](./Herramientas).
+
+### Cómo pruebo sin una placa
+
+El Hub y CamiLab tienen un simulador, una placa virtual que responde el mismo protocolo. En el Hub se elige Simulador en la lista de puertos. Sirve para aprender la interfaz, no para medir.
+
+### Qué son Hub y CamiLab
+
+Son los nombres provisionales de dos herramientas de escritorio. [Hub](./Hub) reúne los instrumentos virtuales y [CamiLab](./CamiLab) es el editor visual de bloques. Los nombres pueden cambiar.
 
 ## Instalación del paquete
 
@@ -169,7 +183,7 @@ Sí. Abre una conexión separada para cada placa, cada una en su puerto, y ciér
 
 ### Cuál es la velocidad máxima
 
-115200 baudios. En la práctica se alcanzan de 100 a 500 lecturas por segundo, limitadas por el USB y por LabVIEW. Es suficiente para temperatura, luz o posición, pero no para audio o vibración.
+115200 baudios. En la práctica se alcanzan de 100 a 500 lecturas por segundo, limitadas por el USB y por LabVIEW. Es suficiente para temperatura, luz o posición, pero no para audio o vibración. El Hub y CamiLab usan el mismo enlace, así que tienen el mismo límite.
 
 ### Puedo leer varios sensores a la vez
 

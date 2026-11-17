@@ -8,7 +8,7 @@ This page explains how to flash the firmware to the board and check that it resp
 
 - A board from the [Compatible hardware](./Compatible_hardware) list.
 - A **data** USB cable (not charge-only).
-- Windows, with the project unzipped.
+- Windows, with the project unzipped (on Linux and macOS use `scripts/lv.sh`, see [Desktop tools](./Tools)).
 - Internet only the first time the flasher is opened (it installs PyQt5).
 
 If the board does not show up as a COM port, install the driver for its chip: [CH340](https://sparks.gogo.co.nz/ch340.html) or [CP2102](https://www.silabs.com/developers/usb-to-uart-bridge-vcp-drivers).
@@ -16,8 +16,8 @@ If the board does not show up as a COM port, install the driver for its chip: [C
 ## Flash the firmware
 
 1. Connect the board over USB.
-2. Double-click `tools\lv_gui.bat`. The first time it installs PyQt5 and may take a moment.
-3. In the window, choose the **board** and the **port**.
+2. Double-click `scripts\Flasher.bat`. The first time it installs PyQt5 and may take a moment. In the first window choose **Flash firmware**.
+3. In the flash window, choose the **board** and the **port**.
 4. Press **Flash firmware**. The log shows the output of the flashing tool, just like a terminal.
 5. When it finishes, the program sends a ping to the board. It must answer `AA`.
 
@@ -42,10 +42,12 @@ The tools are in `Config\flashtools` (`esptool`, `dfu-util` and `avrdude`). The 
 
 ## Test the board
 
-With the firmware loaded, you can check the communication in two ways:
+With the firmware loaded, you can check the communication in several ways:
 
 1. **Ping from the flasher:** when the flash ends, `AA` must appear.
 2. **From LabVIEW:** open `Interno\Probador.vi` or any example, choose the port in the VISA resource and run it. To check which firmware the board has, use the example `Ejemplos\Avanzados\Board_Info_Ex.vi`.
+3. **Without LabVIEW:** `scripts\Probe.bat` runs a series of protocol tests and `scripts\Tester.bat` sends single commands and shows the answer in hexadecimal.
+4. **With the Hub:** `scripts\Hub.bat` connects to the board and shows its identity and its Vref. See [Desktop tools](./Tools).
 
 ## If something fails
 

@@ -37,7 +37,7 @@ Folder `Ejemplos\Avanzados`.
 | `Analog_to_PWM_Ex.vi` | Turn an analog reading into a PWM signal |
 | `Analog_Logger_Ex.vi` | Record an analog signal over time |
 | `Function_Generator_Ex.vi` | Generate a signal (sine, square, etc.) on a board output |
-| `Accelerometer_3D_Ex.vi` | Read a three-axis analog accelerometer and show the orientation in 3D |
+| `Accelerometer_3D_Ex.vi` | Read a three-axis analog accelerometer and show the orientation in 3D (in preparation, not in the package yet) |
 | `Board_Info_Ex.vi` | Query the board identity and its channel counts |
 
 Some advanced examples are still in preparation; their content and titles may change.
@@ -52,6 +52,8 @@ Some advanced examples are still in preparation; their content and titles may ch
 
 If you need to send a command that has no VI, use `Interno\CMD2.vi` (2-byte response) or `Interno\CMDLinea.vi` (response up to the newline) with the protocol bytes ([Communication](./LabVIEW-ESP32-Communication)).
 
----
+## Examples without LabVIEW
+
+[CamiLab](./CamiLab_English) ships 9 example instruments built with blocks, which run on the simulator and on the board. They cover voltage reading, digital output, threshold alarm, LM35 thermometer, filter, DAC sweep, CSV logging, Case structure and NeoPixel.
 
 See also: [Available Functions](./Available_Functions) and [FAQ](./FAQ_English)
