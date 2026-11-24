@@ -54,6 +54,6 @@ Si necesitas enviar un comando que no tiene VI, usa `Interno\CMD2.vi` (respuesta
 
 ## Ejemplos sin LabVIEW
 
-[CamiLab](./CamiLab) trae 9 instrumentos de ejemplo hechos con bloques, que corren en el simulador y en la placa. Cubren lectura de voltaje, salida digital, alarma por umbral, termómetro LM35, filtro, barrido del DAC, registro en CSV, estructura Case y NeoPixel.
+[CamiLab](./CamiLab) trae 21 instrumentos de ejemplo hechos con bloques, que corren en el simulador y en la placa. Replican los ejemplos de LabVIEW (entradas y salidas digitales y analógicas, PWM, servo, NeoPixel, LCD, generador de funciones, información de la placa) y añaden gráficas: osciloscopio de 2 canales, curvas XY.
 
 Ver también: [Funciones Disponibles](./Funciones-Disponibles) y [FAQ](./FAQ)

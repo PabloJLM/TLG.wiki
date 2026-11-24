@@ -8,6 +8,7 @@
 - [Herramientas de escritorio](./Herramientas)
 - [Hub](./Hub)
 - [CamiLab](./CamiLab)
+- [Personalización (JSON)](./Personalizacion)
 - [Funciones Disponibles](./Funciones-Disponibles)
 - [Ejemplos](./Ejemplos)
 - [FAQ](./FAQ)

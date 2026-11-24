@@ -37,21 +37,23 @@ El bloque Abrir puerto acepta un puerto serie, la opción **SIM** para usar la p
 
 ## Ejemplos
 
-En **Archivo, Ejemplos** hay 9 instrumentos listos para abrir y ejecutar. Cada uno trae una nota con las conexiones que necesita.
+En **Archivo, Ejemplos** hay 21 instrumentos listos para abrir y ejecutar, agrupados como los de LabVIEW. Cada uno trae una nota con las conexiones que necesita.
 
-| Ejemplo | Qué muestra |
+| Grupo | Ejemplos |
 |---|---|
-| Leer voltaje (AI) | Leer una entrada analógica y mostrar el voltaje |
-| Prender un LED (DO) | Una salida digital controlada desde el panel |
-| Alarma por umbral | Comparar una lectura con un límite y avisar |
-| Termómetro LM35 (escala) | Convertir voltaje a temperatura con el bloque escalar |
-| Filtro con shift register | Un filtro exponencial que guarda el valor anterior en un shift register |
-| Barrido DAC y curva (For) | Un For Loop que barre la salida y grafica la curva |
-| Data logger CSV | Guardar lecturas en un archivo |
-| Manual y automático (Case) | Una estructura Case que cambia de modo |
-| Color en NeoPixel | Elegir un color en el panel y mandarlo a la tira |
+| Básicos | Leer voltaje, Prender un LED, Leer una entrada digital, Entrada digital a salida digital, Leer analógico (cuentas y voltaje), Escribir analógico (DAC), Entrada analógica a salida analógica, PWM |
+| Avanzados | Control de servo, Color en NeoPixel, NeoPixel de un píxel, Texto en LCD I2C, Analógico a PWM, Generador de funciones (DAC), Información de la placa, Data logger CSV |
+| Gráficas y estructuras | Osciloscopio de 2 canales, Barrido DAC a curva, Curva DAC vs ADC (XY), Manual y automático (Case), Máquina de estados |
 
-Los 9 se probaron en el simulador. Para usarlos con una placa real hay que elegir el puerto en el bloque Abrir puerto.
+Los de hardware corren en el simulador y en la placa real (elige el puerto en el bloque Abrir puerto).
+
+### Gráficas
+
+- **Plot en el tiempo**: dibuja un valor que llega en cada vuelta del lazo. Con la opción *Una curva por elemento del arreglo* y el bloque **Construir arreglo** dibuja varias señales juntas, cada una de su color.
+- **Gráfica de arreglo**: dibuja un arreglo (por ejemplo el que sale de un For Loop). Si recibe un arreglo de arreglos dibuja una curva por cada uno.
+- **Gráfica XY**: dibuja Y contra X con dos arreglos del mismo tamaño.
+
+Bloques nuevos: Seno, Coseno, Negativo, Limitar y Construir arreglo.
 
 ## Proyectos
 

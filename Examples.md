@@ -54,6 +54,6 @@ If you need to send a command that has no VI, use `Interno\CMD2.vi` (2-byte resp
 
 ## Examples without LabVIEW
 
-[CamiLab](./CamiLab_English) ships 9 example instruments built with blocks, which run on the simulator and on the board. They cover voltage reading, digital output, threshold alarm, LM35 thermometer, filter, DAC sweep, CSV logging, Case structure and NeoPixel.
+[CamiLab](./CamiLab_English) ships 21 example instruments built with blocks, which run on the simulator and on the board. They mirror the LabVIEW examples (digital and analog I/O, PWM, servo, NeoPixel, LCD, function generator, board information) and add graphs: 2-channel oscilloscope, XY curves.
 
 See also: [Available Functions](./Available_Functions) and [FAQ](./FAQ_English)

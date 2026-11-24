@@ -37,21 +37,23 @@ The Open port block accepts a serial port, the **SIM** option to use the simulat
 
 ## Examples
 
-Under **File, Examples** there are 9 instruments ready to open and run. Each one includes a note with the connections it needs.
+Under **File, Examples** there are 21 instruments ready to open and run, grouped like the LabVIEW ones. Each one includes a note with the connections it needs.
 
-| Example | What it shows |
+| Group | Examples |
 |---|---|
-| Read voltage (AI) | Read an analog input and show the voltage |
-| Turn on an LED (DO) | A digital output controlled from the panel |
-| Threshold alarm | Compare a reading with a limit and warn |
-| LM35 thermometer (scale) | Convert voltage to temperature with the scale block |
-| Filter with shift register | An exponential filter that keeps the previous value in a shift register |
-| DAC sweep and curve (For) | A For Loop that sweeps the output and plots the curve |
-| CSV data logger | Save readings to a file |
-| Manual and automatic (Case) | A Case structure that switches mode |
-| NeoPixel color | Pick a color on the panel and send it to the strip |
+| Basic | Read voltage, Turn on an LED, Read a digital input, Digital input to digital output, Read analog (counts and voltage), Write analog (DAC), Analog input to analog output, PWM |
+| Advanced | Servo control, NeoPixel color, NeoPixel single pixel, Text on I2C LCD, Analog to PWM, Function generator (DAC), Board information, CSV data logger |
+| Graphs and structures | 2-channel oscilloscope, DAC sweep to curve, DAC vs ADC curve (XY), Manual and automatic (Case), State machine |
 
-The 9 were tested on the simulator. To use them with a real board, choose the port in the Open port block.
+The hardware ones run on the simulator and on the real board (choose the port in the Open port block).
+
+### Graphs
+
+- **Time plot**: draws one value per loop iteration. With the *One trace per array element* option and the **Build array** block it draws several signals together, each in its own color.
+- **Array graph**: draws an array (for example the one coming out of a For Loop). Given an array of arrays it draws one trace for each.
+- **XY graph**: plots Y against X with two arrays of the same size.
+
+New blocks: Sine, Cosine, Negative, Clamp and Build array.
 
 ## Projects
 
