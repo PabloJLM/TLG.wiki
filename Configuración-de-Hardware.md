@@ -46,7 +46,7 @@ Con el firmware cargado puedes comprobar la comunicación de varias maneras:
 
 1. **Ping desde el programa de carga:** al terminar la carga debe aparecer `AA`.
 2. **Desde LabVIEW:** abre el VI `Interno\Probador.vi` o cualquiera de los ejemplos, elige el puerto en el recurso VISA y ejecútalo. Para comprobar qué firmware tiene la placa, usa el ejemplo `Ejemplos\Avanzados\Board_Info_Ex.vi`.
-3. **Sin LabVIEW:** `scripts\Probe.bat` corre una serie de pruebas del protocolo y `scripts\Tester.bat` manda comandos sueltos y muestra la respuesta en hexadecimal.
+3. **Sin LabVIEW:** `scripts\Tester.bat` manda comandos sueltos y muestra la respuesta en hexadecimal.
 4. **Con el Hub:** `scripts\Hub.bat` conecta a la placa y muestra su identidad y su Vref. Ver [Herramientas de escritorio](./Herramientas).
 
 ## Si algo falla

@@ -46,7 +46,7 @@ With the firmware loaded, you can check the communication in several ways:
 
 1. **Ping from the flasher:** when the flash ends, `AA` must appear.
 2. **From LabVIEW:** open `Interno\Probador.vi` or any example, choose the port in the VISA resource and run it. To check which firmware the board has, use the example `Ejemplos\Avanzados\Board_Info_Ex.vi`.
-3. **Without LabVIEW:** `scripts\Probe.bat` runs a series of protocol tests and `scripts\Tester.bat` sends single commands and shows the answer in hexadecimal.
+3. **Without LabVIEW:** `scripts\Tester.bat` sends single commands and shows the answer in hexadecimal.
 4. **With the Hub:** `scripts\Hub.bat` connects to the board and shows its identity and its Vref. See [Desktop tools](./Tools).
 
 ## If something fails

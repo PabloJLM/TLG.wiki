@@ -11,7 +11,6 @@ Los nombres **Hub** y **CamiLab** son provisionales y pueden cambiar.
 | [Hub](./Hub) | Instrumentos virtuales (multímetro, osciloscopio, generador, fuente, Bode, entradas y salidas digitales y calibración) | `scripts\Hub.bat` |
 | [CamiLab](./CamiLab) | Editor visual de bloques con panel frontal y diagrama, parecido a LabVIEW | `scripts\CamiLab.bat` |
 | Flasher | Carga el firmware en la placa | `scripts\Flasher.bat` |
-| Probe | Prueba el protocolo contra la placa y dice qué comandos responden | `scripts\Probe.bat` |
 | Tester | Ventana para mandar comandos sueltos y ver la respuesta en hexadecimal | `scripts\Tester.bat` |
 
 ## Cómo abrirlas
@@ -25,7 +24,6 @@ scripts/lv.sh hub
 scripts/lv.sh camilab
 scripts/lv.sh flasher
 scripts/lv.sh tester
-scripts/lv.sh probe
 ```
 
 La primera vez crea un entorno en `.venv` con PyQt5 y pyserial. Necesita `python3` y `python3-venv`.
@@ -43,12 +41,11 @@ La primera vez crea un entorno en `.venv` con PyQt5 y pyserial. Necesita `python
 - **Cargar firmware** es el que se usa en [Configuración de Hardware](./Configuración-de-Hardware). Elige la placa y el puerto, y carga el firmware con esptool, dfu-util o avrdude según la placa. Al terminar manda un ping.
 - **WiFi y FTP** solo sirve con el firmware ONLINE. Guarda la red WiFi en la placa, la conecta y enciende el FTP para ver la tarjeta SD desde la computadora.
 
-## Probe y Tester
+## Tester
 
-- **Probe** corre una secuencia de pruebas contra la placa. Comprueba la identidad, rechaza canales inexistentes, prueba salidas, lecturas y NeoPixel, y marca cada comando como correcto o fallido.
 - **Tester** manda un comando a la vez. Hay un campo por parámetro, un historial con las flechas y la respuesta en hexadecimal y en texto. Con el firmware ONLINE agrega botones para WiFi y FTP.
 
-Sirven para saber si un problema viene de la placa o del VI de LabVIEW.
+Sirve para saber si un problema viene de la placa o del VI de LabVIEW.
 
 ## Estado y límites
 

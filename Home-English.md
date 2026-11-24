@@ -55,7 +55,7 @@ Python programs opened with a double-click in `scripts`. The names Hub and CamiL
 |---|---|
 | [Hub](./Hub_English) | Multimeter, oscilloscope, generator, supply, Bode, digital inputs and outputs, and calibration |
 | [CamiLab](./CamiLab_English) | Visual block editor with a front panel and a diagram, with 9 examples |
-| Flasher, Probe and Tester | Flash the firmware and test the board |
+| Flasher and Tester | Flash the firmware and test the board |
 
 The Hub and CamiLab have a simulator, so they can be tried without a board. They have only been verified with the ESP32 Wrover. More details in [Desktop tools](./Tools).
 
@@ -99,7 +99,7 @@ The full steps are in [Hardware Configuration](./Hardware_Configuration).
 | [Compatible hardware](./Compatible_hardware) | Boards, channels, pins and limitations |
 | [Hardware Configuration](./Hardware_Configuration) | Flashing the firmware and testing the board |
 | [LabVIEW and board communication](./LabVIEW-ESP32-Communication) | The serial protocol, command by command |
-| [Desktop tools](./Tools) | Hub, CamiLab, Flasher, Probe and Tester, how to open them and their limits |
+| [Desktop tools](./Tools) | Hub, CamiLab, Flasher and Tester, how to open them and their limits |
 | [Hub](./Hub_English) | Virtual instruments and calibration |
 | [CamiLab](./CamiLab_English) | Visual block editor and examples |
 | [Available Functions](./Available_Functions) | The project VIs and what each one does |

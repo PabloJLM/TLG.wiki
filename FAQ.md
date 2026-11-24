@@ -23,7 +23,7 @@ Sí, bajo licencia MIT.
 - Se carga el firmware con un programa con ventana (`scripts\Flasher.bat`) que usa esptool, dfu-util y avrdude incluidos en el proyecto.
 - Hay una variante ONLINE con WiFi, FTP y tarjeta SD para ESP32.
 - Hay un generador de funciones por hardware en el DAC de la ESP32 Wrover.
-- Hay herramientas de escritorio en Python, el Hub y CamiLab (nombres provisionales), y programas para probar la placa sin LabVIEW (Probe y Tester). Ver [Herramientas de escritorio](./Herramientas).
+- Hay herramientas de escritorio en Python, el Hub y CamiLab (nombres provisionales), y un programa para probar la placa sin LabVIEW (Tester). Ver [Herramientas de escritorio](./Herramientas).
 
 Los VIs de versiones anteriores que mandaban el número de pin no son compatibles con el protocolo nuevo.
 

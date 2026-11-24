@@ -8,7 +8,7 @@ El nombre **CamiLab** es provisional. Es un editor visual en Python, con la idea
 
 Cada instrumento tiene dos vistas, que se alternan con el botón **Panel y Diagrama**.
 
-- **Panel frontal.** Es lo que ve quien usa el instrumento. Tiene controles (perillas, deslizadores, interruptores) e indicadores (números, LED, medidores, barras y gráficas) en una cuadrícula que se puede reorganizar.
+- **Panel frontal.** Es lo que ve quien usa el instrumento. Tiene controles (perillas, deslizadores, interruptores) e indicadores (números, LED, medidores, barras y gráficas) en una cuadrícula que se puede reorganizar. También hay controles e indicadores de arreglos numéricos, booleanos y de texto. El control y la pantalla numéricos eligen su representación en las propiedades, Double, Entero (I32) o Byte (U8). El entero redondea y el byte limita de 0 a 255.
 - **Diagrama de bloques.** Es la lógica. Se arrastran bloques desde la paleta y se cablean de terminal a terminal. Al pasar el mouse sobre un bloque o una terminal, la ayuda contextual explica qué hace.
 
 Un instrumento se guarda en un archivo `.cami`. Se ejecuta con **Ejecutar** y se detiene con **Abortar**. El **Monitor del protocolo** muestra los comandos enviados en hexadecimal y las respuestas de la placa, lo cual sirve para entender qué manda cada bloque.
@@ -62,7 +62,7 @@ Un proyecto es un archivo `.camp` que agrupa varios instrumentos. Guarda el nomb
 - **Tema** claro, oscuro o personalizado, en el menú Ver.
 - **Idioma** español o inglés, en el menú Herramientas.
 - **Asociar archivos .cami y .camp** hace que al abrir uno de esos archivos se abra CamiLab.
-- El menú **Herramientas** abre el Hub, el Flasher y Probe.
+- El menú **Herramientas** abre el Hub y el Flasher.
 
 ## Límites
 

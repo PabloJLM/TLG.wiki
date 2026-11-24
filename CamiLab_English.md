@@ -8,7 +8,7 @@ The name **CamiLab** is provisional. It is a visual editor in Python, with the L
 
 Each instrument has two views, switched with the **Panel and Diagram** button.
 
-- **Front panel.** What the user of the instrument sees. It has controls (knobs, sliders, switches) and indicators (numbers, LEDs, gauges, bars and charts) in a grid that can be rearranged.
+- **Front panel.** What the user of the instrument sees. It has controls (knobs, sliders, switches) and indicators (numbers, LEDs, gauges, bars and charts) in a grid that can be rearranged. There are also controls and indicators for numeric, boolean and text arrays. The numeric control and display choose their representation in the properties, Double, Integer (I32) or Byte (U8). Integer rounds and byte clamps from 0 to 255.
 - **Block diagram.** The logic. Blocks are dragged from the palette and wired terminal to terminal. When the mouse is over a block or a terminal, the contextual help explains what it does.
 
 An instrument is saved in a `.cami` file. It is run with **Run** and stopped with **Abort**. The **Protocol monitor** shows the commands sent in hexadecimal and the board answers, which helps to understand what each block sends.
@@ -62,7 +62,7 @@ A project is a `.camp` file that groups several instruments. It stores the name,
 - **Theme** light, dark or custom, in the View menu.
 - **Language** Spanish or English, in the Tools menu.
 - **Associate .cami and .camp files** makes CamiLab open when one of those files is opened.
-- The **Tools** menu opens the Hub, the Flasher and Probe.
+- The **Tools** menu opens the Hub and the Flasher.
 
 ## Limits
 

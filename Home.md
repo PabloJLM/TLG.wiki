@@ -55,7 +55,7 @@ Programas en Python que se abren con un doble clic en `scripts`. Los nombres Hub
 |---|---|
 | [Hub](./Hub) | Multímetro, osciloscopio, generador, fuente, Bode, entradas y salidas digitales y calibración |
 | [CamiLab](./CamiLab) | Editor visual de bloques con panel frontal y diagrama, con 9 ejemplos |
-| Flasher, Probe y Tester | Cargar el firmware y probar la placa |
+| Flasher y Tester | Cargar el firmware y probar la placa |
 
 El Hub y CamiLab tienen un simulador, así que se pueden probar sin placa. Solo se han verificado con la ESP32 Wrover. Más detalles en [Herramientas de escritorio](./Herramientas).
 
@@ -99,7 +99,7 @@ Los pasos completos están en [Configuración de Hardware](./Configuración-de-H
 | [Hardware compatible](./Hardware_compatible) | Placas, canales, pines y limitaciones |
 | [Configuración de Hardware](./Configuración-de-Hardware) | Cargar el firmware y probar la placa |
 | [Comunicación LabVIEW y placa](./Comunicación-LabVIEW-ESP32) | El protocolo serie, comando por comando |
-| [Herramientas de escritorio](./Herramientas) | Hub, CamiLab, Flasher, Probe y Tester, cómo abrirlas y sus límites |
+| [Herramientas de escritorio](./Herramientas) | Hub, CamiLab, Flasher y Tester, cómo abrirlas y sus límites |
 | [Hub](./Hub) | Instrumentos virtuales y calibración |
 | [CamiLab](./CamiLab) | Editor visual de bloques y ejemplos |
 | [Funciones Disponibles](./Funciones-Disponibles) | Los VIs del proyecto y lo que hace cada uno |
