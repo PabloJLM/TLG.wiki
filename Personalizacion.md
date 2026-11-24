@@ -1,36 +1,30 @@
-# Personalización con archivos JSON
+# Personalización con JSON
 
-Varias partes del proyecto guardan su configuración en archivos JSON. Se pueden abrir con cualquier editor de texto. Esta guía explica cada uno, para qué sirve y cómo editarlo.
+Hay tres archivos JSON que puedes editar con cualquier editor de texto para ajustar el proyecto a tu gusto.
 
-| Archivo | Qué controla | Quién lo usa |
-|---|---|---|
-| `~\.lv_hub.json` | Idioma, tema y colores | Hub, CamiLab y demás herramientas |
-| `~\.cal_mod.json` | Calibración de cada placa | Hub |
-| `~\CamiLab\bloques\*.json` | Bloques propios para mandar comandos | CamiLab |
-| `*.cami` | Un instrumento de CamiLab | CamiLab |
-| `*.camp` | Un proyecto de CamiLab | CamiLab |
+| Archivo | Para qué sirve |
+|---|---|
+| `~\.lv_hub.json` | Idioma, tema y colores |
+| `~\.cal_mod.json` | Calibración de cada placa |
+| `~\CamiLab\bloques\*.json` | Bloques propios de CamiLab |
 
-> Antes de editar a mano, cierra la herramienta y haz una copia del archivo. Si el JSON queda mal escrito (una coma de más, una comilla sin cerrar), la herramienta lo ignora y vuelve a los valores por defecto.
+Cierra la herramienta antes de editar y guarda una copia por si algo sale mal. Si el JSON queda roto (una coma de más, una comilla sin cerrar), la herramienta lo ignora y usa los valores por defecto.
 
 ---
 
-## 1. `.lv_hub.json`: idioma, tema y colores
+## Idioma, tema y colores
 
-Ruta: `~\.lv_hub.json`. Se crea solo la primera vez que cambias el idioma o el tema desde el menú.
+**`~\.lv_hub.json`** se crea solo la primera vez que cambias el idioma o el tema desde el menú.
 
-### Claves
+| Clave | Valores |
+|---|---|
+| `lang` | `"es"` o `"en"` |
+| `theme` | `"light"`, `"dark"` o `"custom"` |
+| `custom_theme` | Los colores del tema `custom` |
 
-| Clave | Valores | Para qué sirve |
-|---|---|---|
-| `lang` | `"es"` o `"en"` | Idioma de la interfaz |
-| `theme` | `"light"`, `"dark"` o `"custom"` | Tema de color |
-| `custom_theme` | objeto con colores | Colores del tema `custom` |
+También puedes abrir una herramienta en inglés sin tocar el archivo con `--lang en`.
 
-El idioma también se puede forzar por línea de comandos con `--lang en`, sin tocar el archivo.
-
-### Colores del tema personalizado
-
-Con `"theme": "custom"` se parte del tema claro y se cambian solo los colores que pongas en `custom_theme`. Las claves válidas son:
+Con `"theme": "custom"` se parte del tema claro y solo cambian los colores que pongas en `custom_theme`:
 
 | Clave | Qué colorea |
 |---|---|
@@ -38,14 +32,14 @@ Con `"theme": "custom"` se parte del tema claro y se cambian solo los colores qu
 | `surface` | Paneles y tarjetas |
 | `text` | Texto principal |
 | `text2` | Texto secundario |
-| `accent` | Color de acento (selecciones, enlaces) |
-| `screen` | Fondo de las gráficas (la pantalla negra) |
-| `signal` | Color de la curva en las gráficas |
+| `accent` | Selecciones y enlaces |
+| `screen` | Fondo de las gráficas |
+| `signal` | Curva de las gráficas |
 | `alert` | Errores y avisos |
 
-Los valores son colores en hexadecimal (`"#rrggbb"`). Una clave que no esté en la lista se ignora.
+Los valores van en hexadecimal (`"#rrggbb"`). Las claves que no estén en la lista se ignoran.
 
-### Ejemplo: tema oscuro con acento naranja
+Un tema oscuro con acento naranja:
 
 ```json
 {
@@ -64,15 +58,11 @@ Los valores son colores en hexadecimal (`"#rrggbb"`). Una clave que no esté en 
 }
 ```
 
-Si `theme` es `custom` y no hay `custom_theme`, se usan los colores del tema claro.
-
 ---
 
-## 2. `.cal_mod.json`: calibración de la placa
+## Calibración de la placa
 
-Ruta: `~\.cal_mod.json`. Lo escribe el Hub cuando calibras una placa; no hace falta crearlo a mano. Sirve para corregir las lecturas del ADC y el valor de Vref de **esa** placa.
-
-### Estructura
+**`~\.cal_mod.json`** lo escribe el Hub cuando calibras una placa, así que normalmente no hace falta crearlo. Corrige las lecturas del ADC y el Vref de esa placa en particular.
 
 ```json
 {
@@ -89,57 +79,52 @@ Ruta: `~\.cal_mod.json`. Lo escribe el Hub cuando calibras una placa; no hace fa
 }
 ```
 
-| Clave | Para qué sirve |
+| Clave | Qué es |
 |---|---|
-| `boards` | Una entrada por tipo de placa (`ESP32`, `UNO`, etc.) |
-| `vref` | Vref medido, de 1 a 6 V. Si no está, se usa el nominal de la placa |
+| `boards` | Una entrada por tipo de placa (`ESP32`, `UNO`...) |
+| `vref` | Vref medido, de 1 a 6 V. Sin él se usa el nominal |
 | `rref` | Resistencia de referencia para medir ohmios, de 1 Ω a 10 MΩ. Por defecto 2200 |
-| `ai` | Calibración por canal analógico, con la clave igual al número de canal |
-| `a` y `b` | Recta de corrección: voltaje = `a` × cuentas + `b` |
-| `pts` | Puntos medidos durante la calibración |
-| `date` | Cuándo se calibró |
+| `ai` | Calibración por canal analógico; la clave es el número del canal |
+| `a`, `b` | Recta de corrección: voltaje = `a` × cuentas + `b` |
+| `pts` | Puntos medidos al calibrar |
+| `date` | Fecha de la calibración |
 
-### Cuándo editarlo
+Lo más útil de editarlo a mano:
 
-- **Para quitar una calibración:** borra la entrada del canal dentro de `ai`, o borra todo el archivo para volver a los valores de fábrica.
-- **Para llevar la calibración a otro PC:** copia el archivo.
-- No es necesario cambiar `a` y `b` a mano: se calculan con dos puntos desde el Hub.
+- **Quitar una calibración mala:** borra el canal dentro de `ai`, o el archivo entero para volver a los valores de fábrica.
+- **Llevarla a otro PC:** copia el archivo.
+
+No hace falta tocar `a` y `b`; el Hub los calcula con dos puntos de medida.
 
 ---
 
-## 3. `~\CamiLab\bloques\*.json`: bloques propios
+## Bloques propios
 
-Sirven para agregar a CamiLab un bloque que manda un comando del protocolo que no tiene bloque propio. Cada archivo JSON define un bloque. Al abrir CamiLab aparecen en la categoría **Personalizados** de la paleta.
+Si necesitas mandar un comando del protocolo que CamiLab no trae, crea un JSON en `~\CamiLab\bloques\` y aparecerá en la paleta, en la categoría **Personalizados**. Cada archivo es un bloque. También puedes crearlos desde la ventana **Bloques personalizados** de CamiLab, sin escribir el JSON.
 
-Se pueden crear y editar desde la ventana **Bloques personalizados** de CamiLab, o a mano en esa carpeta. El nombre del archivo (sin `.json`) es el identificador del bloque; cámbialo con cuidado, porque los instrumentos guardados usan ese nombre.
+El nombre del archivo identifica al bloque. Si lo cambias, los instrumentos guardados que lo usan dejan de encontrarlo.
 
-### Campos
-
-| Campo | Obligatorio | Descripción |
+| Campo | Obligatorio | Qué es |
 |---|---|---|
-| `nombre` | Sí | Texto que se ve en la paleta y en el bloque |
-| `cmd` | Sí | Byte del comando, de `0x00` a `0xFF` (acepta `"0x30"` o decimal) |
-| `entradas` | No | Lista de pares `[nombre, tipo]`. Tipos: `num` (un byte, 0 a 255) o `str` (texto) |
-| `respuesta` | No | Cómo se interpreta lo que contesta la placa (ver tabla). Por defecto `ack` |
-| `sym` | No | Texto corto que se dibuja dentro del bloque |
-| `doc` | No | Descripción que aparece como ayuda |
+| `nombre` | Sí | Lo que se ve en la paleta y en el bloque |
+| `cmd` | Sí | Byte del comando, de `0x00` a `0xFF` (`"0x30"` o decimal) |
+| `entradas` | No | Pares `[nombre, tipo]`. El tipo es `num` (un byte, 0 a 255) o `str` (texto) |
+| `respuesta` | No | Cómo se lee la respuesta de la placa. Por defecto `ack` |
+| `sym` | No | Texto corto dentro del bloque |
+| `doc` | No | Ayuda que se muestra al pasar el cursor |
 
-Todos los bloques tienen además la terminal `sesión` de entrada y de salida, para el orden de ejecución.
+Todos los bloques llevan además la terminal `sesión`, que marca el orden de ejecución.
 
-### Tipos de respuesta
-
-| `respuesta` | La placa contesta | Salida del bloque |
+| `respuesta` | La placa contesta | El bloque entrega |
 |---|---|---|
-| `ack` | `AA` (bien) o `XX` (error) | `ok`, booleano |
-| `dig` | `A0` o `A1` | `valor`, booleano |
-| `int` | Un número y salto de línea | `valor`, número |
-| `line` | Texto y salto de línea | `valor`, texto |
+| `ack` | `AA` o `XX` | `ok` (booleano) |
+| `dig` | `A0` o `A1` | `valor` (booleano) |
+| `int` | Un número y salto de línea | `valor` (número) |
+| `line` | Texto y salto de línea | `valor` (texto) |
 
-### Ejemplo 1: comando sin respuesta de datos
+Los comandos de los ejemplos son inventados; usa los de tu firmware (están en `docs/Protocolo.md`).
 
-Un comando `0x30` que enciende un relé en el canal que indiques:
-
-`~\CamiLab\bloques\rele.json`
+**Un relé** (`rele.json`): manda un comando con dos números y espera confirmación.
 
 ```json
 {
@@ -152,11 +137,7 @@ Un comando `0x30` que enciende un relé en el canal que indiques:
 }
 ```
 
-### Ejemplo 2: comando que devuelve un número
-
-Un comando `0x31` que lee un sensor y contesta con un entero:
-
-`~\CamiLab\bloques\sensor_x.json`
+**Un sensor** (`sensor_x.json`): pide un dato y recibe un entero.
 
 ```json
 {
@@ -168,11 +149,7 @@ Un comando `0x31` que lee un sensor y contesta con un entero:
 }
 ```
 
-### Ejemplo 3: comando con texto
-
-Un comando `0x32` que manda un mensaje a un display y confirma:
-
-`~\CamiLab\bloques\mensaje.json`
+**Un mensaje** (`mensaje.json`): envía texto a un display.
 
 ```json
 {
@@ -184,18 +161,17 @@ Un comando `0x32` que manda un mensaje a un display y confirma:
 }
 ```
 
+Si un bloque no aparece, casi siempre es porque falta `nombre` o `cmd`, el `cmd` se sale de 0x00 a 0xFF, un tipo de entrada no es `num` ni `str`, o el JSON está mal escrito.
 
+---
 
-
-## Resumen: qué editar según lo que quieras
+## Qué editar según lo que quieras
 
 | Quiero... | Edito |
 |---|---|
 | Cambiar el idioma | `lang` en `.lv_hub.json` |
-| Cambiar los colores de la interfaz | `custom_theme` en `.lv_hub.json` |
-| Mandar un comando nuevo desde CamiLab | un JSON en `~\CamiLab\bloques\` |
-| Cambiar la placa de todo un proyecto | `port` en el `.camp` |
-| Ajustar el texto o los límites de un instrumento | el `.cami` |
+| Cambiar los colores | `custom_theme` en `.lv_hub.json` |
+| Mandar un comando nuevo desde CamiLab | Un JSON en `~\CamiLab\bloques\` |
 | Quitar una calibración mala | `.cal_mod.json` |
 
 Ver también: [CamiLab](./CamiLab), [Hub](./Hub) y [Comunicación](./Comunicación-LabVIEW-ESP32).
