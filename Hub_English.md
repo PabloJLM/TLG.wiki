@@ -1,14 +1,14 @@
-# Instrument Hub
+# TLG Instrument Manager
 
 [Español](./Hub)
 
-The name **Hub** is provisional. It is a Python window that turns a board running the LV_ESP32 firmware into a set of virtual instruments, with no LabVIEW needed. It is opened with `scripts\Hub.bat` (see [Desktop tools](./Tools)).
+**TLG Instrument Manager** is a Python window that turns a board running the TLG firmware into a set of virtual instruments, with no LabVIEW needed. It is opened with `scripts\Hub.bat` (see [Desktop tools](./Tools)).
 
 ## Connect
 
 1. Connect the board over USB.
-2. In the Hub window choose the **port** and press **Connect**. The board resets when the port opens and takes about 2 s.
-3. The Hub reads the board identity (command `EF`) and shows the board, the variant, the version and the Vref.
+2. In the TLG Instrument Manager window choose the **port** and press **Connect**. The board resets when the port opens and takes about 2 s.
+3. The TLG Instrument Manager reads the board identity (command `EF`) and shows the board, the variant, the version and the Vref.
 4. Open an instrument. Each instrument is enabled only if the board has what it needs. For example, the generator needs an analog output or a PWM, and the Bode needs one output and two analog inputs.
 
 With no board, choose **Simulator** in the port list.
@@ -28,9 +28,49 @@ Several instruments can be open at once. Sampling is shared between them.
 | **DigIn** | Reads the digital inputs and shows them in binary, decimal and hexadecimal |
 | **DigOut** | Writes the digital outputs with switches in Manual mode or with patterns, binary ramp, alternating 1010 and 0101, and walking a 1 |
 
+## Screenshots
+
+Screenshots of the TLG Instrument Manager connected to the simulator.
+
+The main window, with the port, the board identity and the instruments.
+
+<p align="center"><img alt="TLG Instrument Manager main window" src="./imgs/herramientas/hub_principal.png" /></p>
+
+**DMM**, multimeter.
+
+<p align="center"><img alt="DMM" src="./imgs/herramientas/hub_dmm.png" /></p>
+
+**Scope**, 2-channel oscilloscope.
+
+<p align="center"><img alt="Scope" src="./imgs/herramientas/hub_scope.png" /></p>
+
+**FGEN**, function generator.
+
+<p align="center"><img alt="FGEN" src="./imgs/herramientas/hub_fgen.png" /></p>
+
+**VPS**, variable supply.
+
+<p align="center"><img alt="VPS" src="./imgs/herramientas/hub_vps.png" /></p>
+
+**PWM**, PWM outputs.
+
+<p align="center"><img alt="PWM" src="./imgs/herramientas/hub_pwm.png" /></p>
+
+**Bode**, frequency response.
+
+<p align="center"><img alt="Bode" src="./imgs/herramientas/hub_bode.png" /></p>
+
+**DigIn**, digital inputs.
+
+<p align="center"><img alt="DigIn" src="./imgs/herramientas/hub_digin.png" /></p>
+
+**DigOut**, digital outputs.
+
+<p align="center"><img alt="DigOut" src="./imgs/herramientas/hub_digout.png" /></p>
+
 ## Calibration
 
-The board reads counts from 0 to 4095, and the Hub converts them to volts with the Vref of the board. There are three calibration windows to improve accuracy.
+The board returns ADC counts (0 to 4095, or 0 to 1023 on Uno and Nano), and the TLG Instrument Manager converts them to volts with the Vref of the board. There are three calibration windows to improve accuracy.
 
 | Window | What it calibrates |
 |---|---|
@@ -38,7 +78,13 @@ The board reads counts from 0 to 4095, and the Hub converts them to volts with t
 | **CalΩ** | The ohmmeter, with known resistors |
 | **CalV** | The real factor of the input divider of a channel. Check the divider with a multimeter before using it, because a badly built divider can damage the board |
 
-The calibration is stored per board in the `.cal_mod.json` file in the user folder. It only applies to Hub readings and does not change the firmware.
+The calibration is stored per board in the `.cal_mod.json` file in the user folder. It only applies to TLG Instrument Manager readings and does not change the firmware.
+
+The three calibration windows:
+
+<p align="center"><img alt="cal" src="./imgs/herramientas/hub_cal.png" /></p>
+<p align="center"><img alt="calohm" src="./imgs/herramientas/hub_calohm.png" /></p>
+<p align="center"><img alt="caldiv" src="./imgs/herramientas/hub_caldiv.png" /></p>
 
 ## Inputs and conditioning schematics
 

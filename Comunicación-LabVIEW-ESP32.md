@@ -36,7 +36,7 @@ Los bytes se muestran en hexadecimal.
 | `02` | Entrada digital (DI) | `02 canal 00` | `A0`, `A1` o `XX` |
 | `03` | NeoPixel, todos | `03 R G B` | `AA` |
 | `04` | NeoPixel, uno | `04 índice R G B` | `AA` o `XX` |
-| `05` | Entrada analógica (AI) | `05 canal` | Texto `0` a `4095` y salto de línea |
+| `05` | Entrada analógica (AI) | `05 canal` | Texto `0` a `4095` (`0` a `1023` en Uno y Nano) y salto de línea |
 | `06` | Salida analógica (DAC) | `06 canal valor` | `AA` o `XX` (valor de 0 a 255) |
 | `07` | PWM | `07 canal ciclo` | `AA` o `XX` (ciclo de 0 a 255, 1 kHz) |
 | `08` | Servo | `08 canal ángulo` | `AA` o `XX` (ángulo de 0 a 180) |
@@ -52,7 +52,7 @@ La respuesta es un número en texto seguido de salto de línea (por ejemplo `204
 - `-1`: lectura no disponible en este momento (pines ADC2 con WiFi conectado).
 - `-2`: canal inválido.
 
-Todas las placas devuelven el rango de 0 a 4095; en las que tienen ADC de 10 bits el firmware escala el valor.
+El valor son las cuentas del ADC en su resolución nativa, sin escalar: 0 a 4095 en ESP32, Nano ESP32 y Nucleo (12 bits) y 0 a 1023 en Uno y Nano (10 bits).
 
 ### LCD I2C
 
@@ -90,6 +90,8 @@ Solo existen en los firmwares ONLINE (ESP32 y Nano ESP32). Las credenciales se g
 Estado del WiFi: 0 apagado, 1 conectando, 2 conectado, 3 fallo. Estado del FTP: 0 apagado, 1 activo, 2 error de SD. Después de `C2` conviene consultar `C3` hasta que el WiFi indique 2. El radio arranca apagado, así que el ADC2 funciona hasta que se conecte.
 
 El FTP expone la tarjeta SD: el cliente es la computadora (Explorador de Windows, FileZilla, etc.).
+
+**Limitación conocida de la versión ONLINE (firmware 3.0.0).** Si se manda `C4` sin haber conectado el WiFi, la placa envía primero una línea de error del sistema (`... ESP_ERR_WIFI_NOT_INIT`) y después el `AA`. Quien lea solo 2 bytes recibe `[ ` y queda desincronizado. Manda `C4` solo cuando `C3` indique que el WiFi está conectando o conectado (estado 1 o 2), o vacía el buffer después de mandarlo.
 
 ## Comandos del generador de funciones del DAC
 
@@ -136,7 +138,7 @@ Todos los bytes en hexadecimal. `F0` es un solo byte, no se separa en `F` y `0`.
 
 En el LCD, `27` es la dirección I2C tal cual y `04` es el largo del texto. En el generador, 1 Hz son 1000 mHz, o sea `00 00 03 E8`. En `C1`, `03` y `08` son los largos del SSID y de la clave, y después van los dos textos completos en ASCII.
 
-El programa **Tester** (`scripts\Tester.bat`) arma estas tramas y muestra la respuesta en hexadecimal, y sirve para comprobar un comando antes de hacer el VI.
+El programa **TLG CLI** (`scripts\Tester.bat`) arma estas tramas y muestra la respuesta en hexadecimal, y sirve para comprobar un comando antes de hacer el VI.
 
 ## Construir un comando en LabVIEW
 

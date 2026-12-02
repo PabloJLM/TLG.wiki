@@ -4,7 +4,7 @@
 
 ## General
 
-### What is LV_ESP32
+### What is TLG
 
 An educational framework that connects LabVIEW to ESP32, Arduino and Nucleo boards over a serial port. It lets you use digital pins, PWM, analog inputs, DAC, servos, NeoPixels and I2C LCD without programming the board.
 
@@ -23,7 +23,7 @@ Yes, under the MIT license.
 - The firmware is flashed with a window program (`scripts\Flasher.bat`) that uses the esptool, dfu-util and avrdude included in the project.
 - There is an ONLINE variant with WiFi, FTP and SD card for ESP32.
 - There is a hardware function generator on the DAC of the ESP32 Wrover.
-- There are desktop tools in Python, the Hub and CamiLab (provisional names), and a program to test the board without LabVIEW (Tester). See [Desktop tools](./Tools).
+- There are desktop tools in Python, the TLG Instrument Manager and MiLOVIP, and a program to test the board without LabVIEW (TLG CLI). See [Desktop tools](./Tools).
 
 VIs from earlier versions that sent the pin number are not compatible with the new protocol.
 
@@ -31,15 +31,15 @@ VIs from earlier versions that sent the pin number are not compatible with the n
 
 ### Which boards are compatible
 
-ESP32 Wrover, Arduino Nano ESP32, Nucleo F303K8, Arduino Uno and Arduino Nano. See [Compatible hardware](./Compatible_hardware). So far only the ESP32 Wrover has been tested on hardware; the rest compiles and is pending verification.
+ESP32 Wrover, Arduino Nano ESP32, Nucleo F303K8, Arduino Uno and Arduino Nano. See [Compatible hardware](./Compatible_hardware). The ESP32 Wrover, Nano ESP32, Uno and Nano are verified on hardware (base variant). The Nucleo F303K8 and the ONLINE variants compile and are pending verification.
 
 ### Are the pins the same on every board
 
 No, but you do not need to worry: LabVIEW uses the channel number and each board maps it to its own pin. Check the table for your board to know where to connect.
 
-### Why does an analog reading on an Uno have the same range as on an ESP32
+### Why does an analog reading on an Uno go up to 1023 and on an ESP32 up to 4095
 
-Because the firmware scales all readings to 0 to 4095.
+Because the firmware returns the ADC counts unscaled. The Uno and the Nano have a 10-bit ADC (0 to 1023) and the ESP32, Nano ESP32 and Nucleo a 12-bit one (0 to 4095). To get volts, divide by the maximum of your board and multiply by Vref.
 
 ### What does it mean that a board has no DAC
 
@@ -85,7 +85,7 @@ With the identity command `EF` (example `Board_Info_Ex.vi`). It answers a line t
 
 ### Do I need internet
 
-Only the first time you open a desktop tool (flasher, Hub or CamiLab), to install PyQt5.
+Only the first time you open a desktop tool (TLG Firmware Installer, TLG Instrument Manager or MiLOVIP), to install PyQt5.
 
 ### Can I modify the firmware
 
@@ -93,19 +93,19 @@ Yes, it is open source, but you need to build it with PlatformIO (the repository
 
 ### Can I use the board without LabVIEW
 
-Yes. The Hub offers virtual instruments and CamiLab a block editor, both in Python and using the same protocol. See [Desktop tools](./Tools).
+Yes. The TLG Instrument Manager offers virtual instruments and MiLOVIP a block editor, both in Python and using the same protocol. See [Desktop tools](./Tools).
 
 ### How do I try it without a board
 
-The Hub and CamiLab have a simulator, a virtual board that answers the same protocol. In the Hub, choose Simulator in the port list. It is useful to learn the interface, not to measure.
+The TLG Instrument Manager and MiLOVIP have a simulator, a virtual board that answers the same protocol. In the TLG Instrument Manager, choose Simulator in the port list. It is useful to learn the interface, not to measure.
 
-### What are Hub and CamiLab
+### What are TLG Instrument Manager and MiLOVIP
 
-They are the provisional names of two desktop tools. [Hub](./Hub_English) gathers the virtual instruments and [CamiLab](./CamiLab_English) is the visual block editor. The names may change.
+They are two desktop tools. [TLG Instrument Manager](./Hub_English) gathers the virtual instruments and [MiLOVIP](./MiLOVIP_English) is the visual block editor.
 
 ## Package installation
 
-### I cannot find LV_ESP32 in VIPM
+### I cannot find TLG in VIPM
 
 1. Check your internet connection: online installation needs it.
 2. Update VIPM to the latest version.
@@ -183,7 +183,7 @@ Yes. Open a separate connection for each board, each on its own port, and close 
 
 ### What is the maximum speed
 
-115200 baud. In practice 100 to 500 readings per second are reached, limited by USB and LabVIEW. It is enough for temperature, light or position, but not for audio or vibration. The Hub and CamiLab use the same link, so they have the same limit.
+115200 baud. In practice 100 to 500 readings per second are reached, limited by USB and LabVIEW. It is enough for temperature, light or position, but not for audio or vibration. The TLG Instrument Manager and MiLOVIP use the same link, so they have the same limit.
 
 ### Can I read several sensors at once
 

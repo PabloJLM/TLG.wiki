@@ -23,6 +23,10 @@ Si la placa no aparece como puerto COM, instala el driver de su chip: [CH340](ht
 
 Si cierras el programa antes de que termine la carga, repítela desde el paso 3.
 
+Así se ve la ventana de carga:
+
+<p align="center"><img alt="Ventana Cargar firmware" src="./imgs/herramientas/flasher_cargar.png" /></p>
+
 ## Qué herramienta usa cada placa
 
 | Placa | Herramienta | Notas |
@@ -45,9 +49,9 @@ Las herramientas están en `Config\flashtools` (`esptool`, `dfu-util` y `avrdude
 Con el firmware cargado puedes comprobar la comunicación de varias maneras:
 
 1. **Ping desde el programa de carga:** al terminar la carga debe aparecer `AA`.
-2. **Desde LabVIEW:** abre el VI `Interno\Probador.vi` o cualquiera de los ejemplos, elige el puerto en el recurso VISA y ejecútalo. Para comprobar qué firmware tiene la placa, usa el ejemplo `Ejemplos\Avanzados\Board_Info_Ex.vi`.
+2. **Desde LabVIEW:** abre cualquiera de los ejemplos, elige el puerto en el recurso VISA y ejecútalo. Para comprobar qué firmware tiene la placa, usa el ejemplo `Ejemplos\Avanzados\Board_Info_Ex.vi`.
 3. **Sin LabVIEW:** `scripts\Tester.bat` manda comandos sueltos y muestra la respuesta en hexadecimal.
-4. **Con el Hub:** `scripts\Hub.bat` conecta a la placa y muestra su identidad y su Vref. Ver [Herramientas de escritorio](./Herramientas).
+4. **Con el TLG Instrument Manager:** `scripts\Hub.bat` conecta a la placa y muestra su identidad y su Vref. Ver [Herramientas de escritorio](./Herramientas).
 
 ## Si algo falla
 

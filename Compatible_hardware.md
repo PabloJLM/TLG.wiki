@@ -2,7 +2,7 @@
 
 [Español](./Hardware_compatible)
 
-LV_ESP32 uses **channels**: LabVIEW sends the channel number and each board maps it to a fixed physical pin. A channel out of range answers with an error (`XX`; for analog, `-2`). The full reference is also in `firmware\PINOUT.md` in the project.
+TLG uses **channels**: LabVIEW sends the channel number and each board maps it to a fixed physical pin. A channel out of range answers with an error (`XX`; for analog, `-2`). The full reference is also in `firmware\PINOUT.md` in the project.
 
 ## Boards and firmwares
 
@@ -16,7 +16,7 @@ LV_ESP32 uses **channels**: LabVIEW sends the channel number and each board maps
 | Arduino Uno | `uno.hex` | USB, avrdude |
 | Arduino Nano (ATmega328P) | `nano.hex` | USB, avrdude |
 
-All firmwares compile. So far only the ESP32 Wrover has been tested on hardware; the rest is pending verification.
+All firmwares compile. The ESP32 Wrover, Nano ESP32, Uno and Nano are verified on hardware in their base variant. The Nucleo F303K8 and the ONLINE variants (WiFi, FTP and SD) are still pending.
 
 ## Capabilities per board
 
@@ -42,7 +42,7 @@ The channel numbers are the ones LabVIEW sends. Marks used in the tables:
 ### ESP32 Wrover (Welcome Kit)
 
 <p align="center">
-  <img alt="Pinout of ESP32 Wrover" src="./imgs/lv_esp32_pinout_esp32_wrover.png" />
+  <img alt="Pinout of ESP32 Wrover" src="./imgs/tlg_pinout_esp32_wrover.png" />
 </p>
 
 | Canal | DI | DO | AI | AO | PWM | Servo | NeoPixel |
@@ -68,7 +68,7 @@ The channel numbers are the ones LabVIEW sends. Marks used in the tables:
 ### Arduino Nano ESP32
 
 <p align="center">
-  <img alt="Pinout of Arduino Nano ESP32" src="./imgs/lv_esp32_pinout_nano_esp32.png" />
+  <img alt="Pinout of Arduino Nano ESP32" src="./imgs/tlg_pinout_nano_esp32.png" />
 </p>
 
 | Canal | DI | DO | AI | AO | PWM | Servo | NeoPixel |
@@ -92,7 +92,7 @@ The channel numbers are the ones LabVIEW sends. Marks used in the tables:
 ### Arduino Uno
 
 <p align="center">
-  <img alt="Pinout of Arduino Uno" src="./imgs/lv_esp32_pinout_uno.png" />
+  <img alt="Pinout of Arduino Uno" src="./imgs/tlg_pinout_uno.png" />
 </p>
 
 | Canal | DI | DO | AI | AO | PWM | Servo | NeoPixel |
@@ -106,7 +106,7 @@ The channel numbers are the ones LabVIEW sends. Marks used in the tables:
 | 6 | A3 * |  |  |  |  |  |  |
 
 - I2C LCD: A4 (SDA), A5 (SCL). D0 and D1 are the USB.
-- The analog input is 10-bit and the firmware scales it to 0 to 4095.
+- The analog input is 10-bit and returns counts from 0 to 1023, unscaled.
 - The servo uses Timer1, so D9 and D10 are servo-only and not offered as PWM.
 - While the NeoPixel strip updates, interrupts are disabled and the servo may jitter for an instant.
 
@@ -114,7 +114,7 @@ The channel numbers are the ones LabVIEW sends. Marks used in the tables:
 ### Arduino Nano (ATmega328P)
 
 <p align="center">
-  <img alt="Pinout of Arduino Nano" src="./imgs/lv_esp32_pinout_nano.png" />
+  <img alt="Pinout of Arduino Nano" src="./imgs/tlg_pinout_nano.png" />
 </p>
 
 | Canal | DI | DO | AI | AO | PWM | Servo | NeoPixel |
@@ -133,7 +133,7 @@ Same as the Uno, with two more analog inputs (A6 and A7). Those two pins are ana
 ### Nucleo F303K8
 
 <p align="center">
-  <img alt="Pinout of Nucleo F303K8" src="./imgs/lv_esp32_pinout_nucleo_f303k8.png" />
+  <img alt="Pinout of Nucleo F303K8" src="./imgs/tlg_pinout_nucleo_f303k8.png" />
 </p>
 
 | Canal | DI | DO | AI | AO | PWM | Servo | NeoPixel |
@@ -151,7 +151,7 @@ Same as the Uno, with two more analog inputs (A6 and A7). Those two pins are ana
 
 ## Notes per board
 
-- **Analog input:** always returns 0 to 4095. On Uno, Nano and Nucleo the firmware scales the reading of their ADC to that range.
+- **Analog input:** returns the ADC counts at their native resolution, unscaled: 0 to 4095 on ESP32, Nano ESP32 and Nucleo (12 bit) and 0 to 1023 on Uno and Nano (10 bit). To convert to volts divide by the board maximum (4095 or 1023) and multiply by Vref.
 - **Analog output (DAC):** only the classic ESP32 and the Nucleo F303K8 have a real DAC. On the other boards the command answers `XX`.
 - **ADC2 and WiFi:** in the ONLINE variants, ADC2 pins return `-1` while WiFi is connected. On the ESP32 Wrover every analog input is ADC1, so they are not affected.
 - **ESP32 boot pins:** GPIO0, 2, 12 and 15 affect boot. Do not connect loads that force them to a level at power-up (GPIO12 on PWM channel 1, for example).

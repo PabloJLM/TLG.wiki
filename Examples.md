@@ -20,7 +20,7 @@ Folder `Ejemplos\Basicos`.
 | `Digital_Write_Ex.vi` | Turn a digital output on and off (for example, an LED) |
 | `Digital_Read_Ex.vi` | Read the state of a digital input (for example, a button) |
 | `Digital_Input_Output_Ex.vi` | Read a digital input and mirror it on a digital output |
-| `Analog_Read_Ex.vi` | Read an analog input (for example, a potentiometer) and show the 0 to 4095 value |
+| `Analog_Read_Ex.vi` | Read an analog input (for example, a potentiometer) and show the counts (0 to 4095, or 0 to 1023 on Uno and Nano) |
 | `Analog_Write_Ex.vi` | Write a value from 0 to 255 to the analog output (boards with DAC only) |
 | `Analog_Input_Output_Ex.vi` | Read an analog input and reproduce it on the analog output |
 | `PWM_Write_Ex.vi` | Control the duty cycle of a PWM output (for example, LED brightness) |
@@ -32,15 +32,28 @@ Folder `Ejemplos\Avanzados`.
 | File | Goal |
 |---|---|
 | `Servo_Control_Ex.vi` | Move a servo to an angle from 0 to 180 degrees |
-| `Neopixel_Control_Ex.vi` | Control a NeoPixel strip with a color selector |
+| `Neopixel_Control_Ex.vi` | Control a whole NeoPixel strip with a color selector |
+| `Neopixel_Control_Individual_Ex.vi` | Control a single pixel of the strip, choosing which one |
 | `LCD_I2C_Ex.vi` | Write text on a 16x2 I2C LCD display |
 | `Analog_to_PWM_Ex.vi` | Turn an analog reading into a PWM signal |
 | `Analog_Logger_Ex.vi` | Record an analog signal over time |
 | `Function_Generator_Ex.vi` | Generate a signal (sine, square, etc.) on a board output |
-| `Accelerometer_3D_Ex.vi` | Read a three-axis analog accelerometer and show the orientation in 3D (in preparation, not in the package yet) |
 | `Board_Info_Ex.vi` | Query the board identity and its channel counts |
 
-Some advanced examples are still in preparation; their content and titles may change.
+## What to connect
+
+Examples that drive or read something external need a component. The ones not listed here (for example `Board_Info_Ex.vi`) only need the board.
+
+| Example | Component |
+|---|---|
+| `Digital_Write_Ex`, `PWM_Write_Ex` | LED with a 220 to 330 ohm resistor |
+| `Digital_Read_Ex` | Button or switch |
+| `Analog_Read_Ex`, `Analog_Logger_Ex` | Potentiometer or another 0 V to Vref sensor |
+| `Servo_Control_Ex` | Servo with an external 5 V supply and common ground |
+| `Neopixel_Control_Ex`, `Neopixel_Control_Individual_Ex` | NeoPixel strip with an external supply and common ground |
+| `LCD_I2C_Ex` | 16x2 LCD with an I2C module |
+
+Analog inputs accept 0 V to Vref (3.3 V on ESP32 and Nucleo, 5 V on Uno and Nano). Never apply more voltage or negative voltages.
 
 ## Notes
 
@@ -54,6 +67,6 @@ If you need to send a command that has no VI, use `Interno\CMD2.vi` (2-byte resp
 
 ## Examples without LabVIEW
 
-[CamiLab](./CamiLab_English) ships 21 example instruments built with blocks, which run on the simulator and on the board. They mirror the LabVIEW examples (digital and analog I/O, PWM, servo, NeoPixel, LCD, function generator, board information) and add graphs: 2-channel oscilloscope, XY curves.
+[MiLOVIP](./MiLOVIP_English) ships 21 example instruments built with blocks, which run on the simulator and on the board. They mirror the LabVIEW examples (digital and analog I/O, PWM, servo, NeoPixel, LCD, function generator, board information) and add graphs: 2-channel oscilloscope, XY curves.
 
 See also: [Available Functions](./Available_Functions) and [FAQ](./FAQ_English)

@@ -1,8 +1,8 @@
-# CamiLab, visual block editor
+# MiLOVIP, visual block editor
 
-[Español](./CamiLab)
+[Español](./MiLOVIP)
 
-The name **CamiLab** is provisional. It is a visual editor in Python, with the LabVIEW idea, to build instruments that talk to the board without writing code. It is opened with `scripts\CamiLab.bat` (see [Desktop tools](./Tools)).
+**MiLOVIP** is a visual editor in Python, with the LabVIEW idea, to build instruments that talk to the board without writing code. It is opened with `scripts\MiLOVIP.bat` (see [Desktop tools](./Tools)).
 
 ## What an instrument is
 
@@ -13,13 +13,37 @@ Each instrument has two views, switched with the **Panel and Diagram** button.
 
 An instrument is saved in a `.cami` file. It is run with **Run** and stopped with **Abort**. The **Protocol monitor** shows the commands sent in hexadecimal and the board answers, which helps to understand what each block sends.
 
+## Screenshots
+
+The MiLOVIP start screen:
+
+<p align="center"><img alt="MiLOVIP start screen" src="./imgs/herramientas/milovip_inicio.png" /></p>
+
+Every instrument has two views. This is the **front panel** and the **block diagram** of a simple example (Turn on an LED):
+
+<p align="center"><img alt="Front panel" src="./imgs/herramientas/milovip_led_panel.png" /></p>
+<p align="center"><img alt="Block diagram" src="./imgs/herramientas/milovip_led_diagrama.png" /></p>
+
+The **2-channel oscilloscope** example running on the simulator, with the Protocol monitor at the bottom:
+
+<p align="center"><img alt="Oscilloscope running" src="./imgs/herramientas/milovip_osciloscopio_ejecutando.png" /></p>
+
+The **Function generator (DAC)**, its panel and its diagram with a While Loop:
+
+<p align="center"><img alt="Generator panel" src="./imgs/herramientas/milovip_generador_panel.png" /></p>
+<p align="center"><img alt="Generator diagram" src="./imgs/herramientas/milovip_generador_diagrama.png" /></p>
+
+An example with a **Case** structure (manual and automatic):
+
+<p align="center"><img alt="Diagram with Case" src="./imgs/herramientas/milovip_case_diagrama.png" /></p>
+
 ## Blocks
 
 The palette has 77 items grouped by category.
 
 | Category | Contents |
 |---|---|
-| **LV_ESP32** | Open and Close port, digital write and read, analog read, analog write (DAC), DAC generator and stop, PWM, servo, NeoPixel (whole strip or one pixel), NeoPixel pin, DAC generator status and LCD |
+| **TLG** | Open and Close port, digital write and read, analog read, analog write (DAC), DAC generator and stop, PWM, servo, NeoPixel (whole strip or one pixel), NeoPixel pin, DAC generator status and LCD |
 | **Diagnostics** | Ping, with response time, and board identity |
 | **WiFi and FTP** | Save WiFi, connect, disconnect, status, save FTP user and turn on the FTP with the SD. ONLINE firmware only |
 | **Numeric** | Constant, add, subtract, multiply, divide, absolute value, square root, round, random, scale (m·x + b) and map range |
@@ -63,11 +87,11 @@ A project is a `.camp` file that groups several instruments. It stores the name,
 
 - **Theme** light, dark or custom, in the View menu.
 - **Language** Spanish or English, in the Tools menu.
-- **Associate .cami and .camp files** makes CamiLab open when one of those files is opened.
-- The **Tools** menu opens the Hub and the Flasher.
+- **Associate .cami and .camp files** makes MiLOVIP open when one of those files is opened.
+- The **Tools** menu opens the TLG Instrument Manager and the TLG Firmware Installer.
 
 ## Limits
 
-- CamiLab runs the diagram on the computer and sends one serial command per board block. The speed depends on the serial port, like in the Hub, and it is not suitable for fast signals.
+- MiLOVIP runs the diagram on the computer and sends one serial command per board block. The speed depends on the serial port, like in the TLG Instrument Manager, and it is not suitable for fast signals.
 - The WiFi and FTP blocks have only been tested against the simulator, which imitates the ONLINE firmware with made-up values. The WiFi password stays written in the instrument file.
 - It has only been verified with the ESP32 Wrover. See [Desktop tools](./Tools).

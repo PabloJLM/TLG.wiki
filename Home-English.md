@@ -1,4 +1,4 @@
-# LV_ESP32 Wiki
+# TLG Wiki
 
 [Español](./Home) | English
 
@@ -6,62 +6,80 @@
   <img width="800" alt="Universidad Galileo" src="https://github.com/user-attachments/assets/c260e632-a7f7-4077-ad2b-2ebe3b6a005c" />
 </div>
 
-## What is LV_ESP32
+## What is TLG
 
-LV_ESP32 is an open-source educational framework that connects **LabVIEW** to **ESP32**, **Arduino** and **Nucleo** boards over USB. A LabVIEW VI reads and writes digital and analog inputs and outputs, PWM, servos, NeoPixels and I2C LCD displays, and the student never has to program the board.
+TLG is an open-source educational framework to **use an ESP32, Arduino or Nucleo board as a data acquisition card** over USB. You do not program the board: you load a precompiled firmware and control it from the computer.
+
+You can control it in two ways:
+
+- **With LabVIEW**, using the VIs and examples of the project.
+- **Without LabVIEW**, using two desktop programs written in Python: the **TLG Instrument Manager** (virtual instruments) and **MiLOVIP** (visual block editor).
 
 The hard parts (firmware, protocol, flashing tools) come solved, so students can focus on learning virtual instrumentation.
 
-The project also ships desktop tools in Python that use the same board and the same protocol, with no LabVIEW needed. They are the **Hub** (virtual instruments) and **CamiLab** (visual block editor), both provisional names, plus the flasher and the board tests. See [Desktop tools](./Tools).
-
-## How it works
-
 ```
-LabVIEW  --  serial VISA (USB, 115200)  --  board running the LV_ESP32 firmware
+Computer (LabVIEW, TLG Instrument Manager or MiLOVIP)  --  USB serial, 115200  --  board running the TLG firmware
 ```
 
-There is a single protocol for all boards. LabVIEW sends the **channel number** (channel 0, channel 1, ...) and the firmware maps it to the physical pin of each board. That is why the same example works on any board: you only change the board. Details in [LabVIEW and board communication](./LabVIEW-ESP32-Communication).
+## Where do I start
+
+Pick the route that fits you.
+
+| I am... | I want to... | Start here |
+|---|---|---|
+| **A student with LabVIEW** | Read sensors and drive actuators from a VI | [Quick start](./Quick_Start), then [Examples](./Examples) |
+| **Someone without LabVIEW** | Measure and generate signals without programming | [Quick start](./Quick_Start) (no-LabVIEW route), then [TLG Instrument Manager](./Hub_English) or [MiLOVIP](./MiLOVIP_English) |
+| **A teacher or instructor** | Prepare the lab and the boards | [Compatible hardware](./Compatible_hardware), [Hardware Configuration](./Hardware_Configuration) and [Examples](./Examples) |
+| **A developer** | Send custom commands or talk to the board from another program | [Communication](./LabVIEW-ESP32-Communication) |
+| **Having a problem** | Fix an error | [FAQ](./FAQ_English) |
+
+## Key idea: channels, not pins
+
+LabVIEW (or the TLG Instrument Manager, or MiLOVIP) sends the **channel number** (channel 0, channel 1, ...) and the firmware maps it to the **physical pin** of each board. That is why the same example works on any board: only the pin behind each channel changes. The table for each board is in [Compatible hardware](./Compatible_hardware).
 
 ## Supported boards
 
-| Board | Firmware variants |
+| Board | Firmware | DAC | Verified on hardware |
+|---|---|---|---|
+| ESP32 Wrover (Welcome Kit) | base and ONLINE | Yes | Yes (base) |
+| Arduino Nano ESP32 | base and ONLINE | No | Yes (base) |
+| Nucleo F303K8 | base | Yes | Pending |
+| Arduino Uno | base | No | Yes |
+| Arduino Nano | base | No | Yes |
+
+"Pending" means the firmware compiles and the pins are defined, but it has not been tested on the real board yet. "(base)" means the ONLINE variant (WiFi, FTP and SD) has not been verified on hardware yet. The **ONLINE variant** adds WiFi, an FTP server and an SD card (ESP32 only).
+
+## What you can do
+
+| Feature | Detail |
 |---|---|
-| ESP32 Wrover (Welcome Kit) | base and ONLINE |
-| Arduino Nano ESP32 | base and ONLINE |
-| Nucleo F303K8 | base |
-| Arduino Uno | base |
-| Arduino Nano | base |
-
-The **ONLINE variant** adds WiFi, an FTP server and an SD card (ESP32 only). The channel and pin table of each board is in [Compatible hardware](./Compatible_hardware).
-
-## Features
-
-- Digital input and output
-- Analog input (always 0 to 4095, on every board)
-- Analog output (real DAC, where the board has one)
-- Hardware function generator on the DAC (ESP32 Wrover only)
-- PWM at 1 kHz
-- Servo from 0 to 180 degrees
-- NeoPixels (all at once or one by one)
-- 16x2 I2C LCD display
-- Board identification and channel counts
-- ONLINE only: WiFi, FTP and SD card
+| Digital inputs and outputs | Read buttons, light LEDs |
+| Analog input | ADC counts at the native resolution: 0 to 4095 (ESP32, Nucleo) or 0 to 1023 (Uno, Nano) |
+| Analog output (DAC) | ESP32 Wrover and Nucleo F303K8 only |
+| Function generator | Sine, triangle, square and sawtooth in hardware. ESP32 Wrover only |
+| PWM | 1 kHz, duty from 0 to 255 |
+| Servo | 0 to 180 degrees |
+| NeoPixel | The whole strip or one pixel, up to 16 |
+| I2C LCD | 16x2 |
+| Board identity | Model, version and channel counts |
+| WiFi, FTP and SD | ONLINE firmware only |
 
 ## Desktop tools
 
-Python programs opened with a double-click in `scripts`. The names Hub and CamiLab are provisional.
+Python programs opened with a double-click in the `scripts` folder. They do not need LabVIEW.
 
 | Tool | What it does |
 |---|---|
-| [Hub](./Hub_English) | Multimeter, oscilloscope, generator, supply, Bode, digital inputs and outputs, and calibration |
-| [CamiLab](./CamiLab_English) | Visual block editor with a front panel and a diagram, with 9 examples |
-| Flasher and Tester | Flash the firmware and test the board |
+| [TLG Instrument Manager](./Hub_English) | Multimeter, oscilloscope, generator, supply, Bode, digital inputs and outputs, and calibration |
+| [MiLOVIP](./MiLOVIP_English) | Visual block editor with a front panel and a diagram, similar to LabVIEW, with 21 examples |
+| TLG Firmware Installer | Flashes the firmware to the board |
+| TLG CLI | Sends single commands and shows the response |
 
-The Hub and CamiLab have a simulator, so they can be tried without a board. They have only been verified with the ESP32 Wrover. More details in [Desktop tools](./Tools).
+The TLG Instrument Manager and MiLOVIP have a **simulator**: you can try them without a board. More details in [Desktop tools](./Tools).
 
 ## Installation
 
-You need **LabVIEW 2025 Q1 or later**, **NI-VISA** and **VI Package Manager (VIPM)**.
+You need **LabVIEW 2025 Q1 or later**, **NI-VISA** and **VI Package Manager (VIPM)**. If you only use the desktop tools, you need none of that.
 
 - [Download LabVIEW](https://www.ni.com/en/support/downloads/software-products/download.labview.html)
 - [Download JKI VI Package Manager](https://www.ni.com/en/support/downloads/tools-network/download.jki-vi-package-manager.html)
@@ -69,7 +87,7 @@ You need **LabVIEW 2025 Q1 or later**, **NI-VISA** and **VI Package Manager (VIP
 ### Online installation
 
 1. Open VIPM and select your LabVIEW version.
-2. Search for **LV_ESP32**, open the package and press **Install**.
+2. Search for **TLG**, open the package and press **Install**.
 3. Open one of the examples to check that it was installed.
 
 ### Local installation
@@ -79,31 +97,37 @@ You need **LabVIEW 2025 Q1 or later**, **NI-VISA** and **VI Package Manager (VIP
 3. Press **Add To Library & Install**.
 4. Open one of the examples to check that it was installed.
 
-The package includes the **precompiled firmwares** (`firmware\bin`), the flashing tools (esptool, dfu-util and avrdude, in `Config\flashtools`), the **flasher with a window** (`scripts\Flasher.bat`), the desktop tools ([Hub and CamiLab](./Tools)) and the VIs (`Basicas`, `Avanzadas`, `Interno` and `Ejemplos`). You do not need to install Arduino IDE or PlatformIO, and nothing has to be compiled. The desktop tools need internet only the first time, to install PyQt5.
+### What the package includes
+
+| Folder | Contents |
+|---|---|
+| `Basicas`, `Avanzadas` | VIs to use the board |
+| `Interno` | Support VIs (do not modify) |
+| `Ejemplos` | Ready-to-run examples |
+| `firmware\bin` | Precompiled firmwares |
+| `Config\flashtools` | esptool, dfu-util and avrdude |
+| `Config\python` | The project's own Python |
+| `scripts` | Launchers: `Flasher.bat`, `Hub.bat`, `MiLOVIP.bat`, `Tester.bat` |
+| `docs` | Protocol and LTspice schematics |
+
+You do not need to install Arduino IDE or PlatformIO, and nothing has to be compiled. The desktop tools need internet only the first time, to install PyQt5.
 
 You can also download the repository as a ZIP; if you do, unblock it before extracting (see [The .bat files do not run](./FAQ_English#the-bat-files-do-not-run)).
 
-## Quick start
-
-1. Connect the board over USB with a **data** cable, not a charge-only one.
-2. Double-click `scripts\Flasher.bat` and choose **Flash firmware**.
-3. Choose the board and the port, and press **Flash firmware**.
-4. Open an example in LabVIEW (for instance `Ejemplos\Basicos\Digital_Write_Ex.vi`), choose the VISA resource of your board and run it.
-
-The full steps are in [Hardware Configuration](./Hardware_Configuration).
-
-## Documentation
+## All pages
 
 | Page | Contents |
 |---|---|
+| [Quick start](./Quick_Start) | From zero to the first reading in 5 steps |
 | [Compatible hardware](./Compatible_hardware) | Boards, channels, pins and limitations |
 | [Hardware Configuration](./Hardware_Configuration) | Flashing the firmware and testing the board |
-| [LabVIEW and board communication](./LabVIEW-ESP32-Communication) | The serial protocol, command by command |
-| [Desktop tools](./Tools) | Hub, CamiLab, Flasher and Tester, how to open them and their limits |
-| [Hub](./Hub_English) | Virtual instruments and calibration |
-| [CamiLab](./CamiLab_English) | Visual block editor and examples |
 | [Available Functions](./Available_Functions) | The project VIs and what each one does |
 | [Examples](./Examples) | Basic and advanced examples |
+| [Desktop tools](./Tools) | TLG Instrument Manager, MiLOVIP, TLG Firmware Installer and TLG CLI |
+| [TLG Instrument Manager](./Hub_English) | Virtual instruments and calibration |
+| [MiLOVIP](./MiLOVIP_English) | Visual block editor |
+| [Customization](./Personalization) | Language, colors, calibration and your own blocks with JSON |
+| [LabVIEW and board communication](./LabVIEW-ESP32-Communication) | The serial protocol, command by command |
 | [FAQ](./FAQ_English) | Questions and troubleshooting |
 
 ## Authors

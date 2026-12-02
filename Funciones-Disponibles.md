@@ -2,54 +2,66 @@
 
 [English](./Available_Functions)
 
-Los VIs del proyecto están organizados en carpetas.
+Los VIs del proyecto están organizados en cuatro carpetas. Todos se comunican con la placa por el [protocolo serie](./Comunicación-LabVIEW-ESP32); aquí solo se explica qué hace cada uno.
+
+| Carpeta | Para qué sirve |
+|---|---|
+| `Basicas` | Abrir y cerrar la conexión, y entradas y salidas básicas |
+| `Avanzadas` | Servo, NeoPixel, LCD, generador de funciones e identidad |
+| `Interno` | VIs de apoyo que usan los demás |
+| `Ejemplos` | Programas completos que usan los VIs anteriores (ver [Ejemplos](./Ejemplos)) |
 
 ## Basicas
 
-VIs que usan los ejemplos. Todos reciben el recurso VISA y el número de canal.
+Todos reciben el recurso VISA y, cuando aplica, el número de canal.
 
-| VI | Qué hace |
-|---|---|
-| `Open.vi` | Abre el puerto serie a 115200 baudios y deja la placa lista |
-| `Close.vi` | Cierra el puerto (siempre úsalo al terminar) |
-| `Digital_Write.vi` | Escribe un valor digital en un canal DO |
-| `Digital_Read.vi` | Lee un canal DI y devuelve el estado |
-| `Analog_Read.vi` | Lee un canal AI y devuelve un valor de 0 a 4095 |
-| `Analog_Write.vi` | Escribe un valor de 0 a 255 en el DAC (solo placas con DAC) |
-| `PWM_Write.vi` | Escribe un ciclo de trabajo de 0 a 255 a 1 kHz en un canal PWM |
+| VI | Qué hace | Comando |
+|---|---|---|
+| `Open.vi` | Abre el puerto serie a 115200 baudios y deja la placa lista | |
+| `Close.vi` | Cierra el puerto. Siempre úsalo al terminar | |
+| `Ping.vi` | Comprueba que la placa responde | `F0` |
+| `Digital_Write.vi` | Escribe un valor digital en un canal DO | `01` |
+| `Digital_Read.vi` | Lee un canal DI y devuelve el estado | `02` |
+| `Analog_Read.vi` | Lee un canal AI y devuelve las cuentas del ADC (0 a 4095, o 0 a 1023 en Uno y Nano) | `05` |
+| `Analog_Write.vi` | Escribe un valor de 0 a 255 en el DAC (solo placas con DAC) | `06` |
+| `PWM_Write.vi` | Escribe un ciclo de trabajo de 0 a 255 a 1 kHz en un canal PWM | `07` |
 
 ## Avanzadas
 
-| VI | Qué hace |
-|---|---|
-| `Neopixel_All.vi` | Pone un color en toda la tira NeoPixel |
-| `Neopixel_Sel.vi` | Pone un color en un solo píxel de la tira |
+| VI | Qué hace | Comando |
+|---|---|---|
+| `Servo.vi` | Mueve un servo a un ángulo de 0 a 180 grados | `08` |
+| `Neopixel_All.vi` | Pone un color en toda la tira NeoPixel | `03` |
+| `Neopixel_Indv.vi` | Pone un color en un solo píxel de la tira | `04` |
+| `Neopixel_Pin.vi` | Elige a qué pin está conectada la tira | `0A` |
+| `LCD.vi` | Escribe texto en una pantalla LCD I2C de 16x2 | `09` |
+| `ID.vi` | Pide la identidad de la placa y su cantidad de canales | `EF` |
+| `Gen_start.vi` | Inicia o cambia la onda del generador de funciones (solo ESP32 Wrover) | `D0` |
+| `Gen_stop.vi` | Detiene el generador y deja el DAC en 0 | `D1` |
+| `Gen_status.vi` | Consulta el estado del generador | `D2` |
 
 ## Interno
 
-VIs de apoyo que usan los demás. Los estudiantes no deberían modificarlos.
+VIs de apoyo que usan los demás. Los estudiantes no deberían modificarlos, pero sirven para mandar cualquier comando que no tenga VI.
 
 | VI | Qué hace |
 |---|---|
 | `CMD2.vi` | Envía un comando y lee la respuesta de 2 bytes |
 | `CMDLinea.vi` | Envía un comando y lee la respuesta hasta el salto de línea |
-| `Probador.vi` | Prueba la comunicación con la placa |
 | `Shell_exec.vi` | Ejecuta un programa de Windows desde LabVIEW (por ejemplo, abrir el programa de carga) |
 
-## Funciones del firmware
+## Qué no tiene VI
 
-El firmware ofrece más funciones que los VIs básicos. Se usan enviando el comando correspondiente (ver [Comunicación](./Comunicación-LabVIEW-ESP32)) y los ejemplos avanzados las muestran:
+WiFi, FTP y SD (comandos `C1` a `C6`, solo en el firmware ONLINE) no tienen VI. Se manejan desde el TLG Firmware Installer, el TLG CLI o los bloques de MiLOVIP. Si los necesitas en LabVIEW, usa `CMD2.vi` o `CMDLinea.vi` con los bytes de [Comunicación](./Comunicación-LabVIEW-ESP32#ejemplos-de-trama).
 
-| Función | Comando | Ejemplo |
-|---|---|---|
-| Servo (0 a 180 grados) | `08` | `Servo_Control_Ex.vi` |
-| NeoPixel, todos o uno | `03`, `04`, `0A` | `Neopixel_Control_Ex.vi` |
-| LCD I2C 16x2 | `09` | `LCD_I2C_Ex.vi` |
-| Identidad de la placa | `EF` | `Board_Info_Ex.vi` |
-| Generador de funciones en el DAC (solo ESP32 Wrover) | `D0`, `D1`, `D2` | `Function_Generator_Ex.vi` |
-| WiFi, FTP y SD (ONLINE) | `C1` a `C6` | sin VI, se manejan desde el Flasher y el Tester |
+## Cuál VI interno usar para un comando propio
 
-Con `CMD2.vi` y `CMDLinea.vi` se puede mandar cualquier comando. Hay ejemplos de bytes en [Comunicación](./Comunicación-LabVIEW-ESP32#ejemplos-de-trama).
+| La respuesta es... | Usa |
+|---|---|
+| `AA`, `XX`, `A0` o `A1` (2 bytes) | `CMD2.vi` |
+| Un número o un texto con salto de línea (analógico, identidad, estado) | `CMDLinea.vi` |
+
+Con el VI equivocado, la respuesta se corta o el VI espera hasta el timeout.
 
 ## Convenciones
 

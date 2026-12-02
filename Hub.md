@@ -1,14 +1,14 @@
-# Hub de instrumentos
+# TLG Instrument Manager
 
 [English](./Hub_English)
 
-El nombre **Hub** es provisional. Es una ventana en Python que convierte la placa con el firmware de LV_ESP32 en un conjunto de instrumentos virtuales, sin necesidad de LabVIEW. Se abre con `scripts\Hub.bat` (ver [Herramientas de escritorio](./Herramientas)).
+**TLG Instrument Manager** es una ventana en Python que convierte la placa con el firmware de TLG en un conjunto de instrumentos virtuales, sin necesidad de LabVIEW. Se abre con `scripts\Hub.bat` (ver [Herramientas de escritorio](./Herramientas)).
 
 ## Conectar
 
 1. Conecta la placa por USB.
-2. En la ventana del Hub elige el **puerto** y presiona **Conectar**. La placa se reinicia al abrir el puerto y tarda unos 2 s.
-3. El Hub lee la identidad de la placa (comando `EF`) y muestra la placa, la variante, la versión y el Vref.
+2. En la ventana del TLG Instrument Manager elige el **puerto** y presiona **Conectar**. La placa se reinicia al abrir el puerto y tarda unos 2 s.
+3. El TLG Instrument Manager lee la identidad de la placa (comando `EF`) y muestra la placa, la variante, la versión y el Vref.
 4. Abre un instrumento. Cada instrumento se habilita solo si la placa tiene lo que necesita. Por ejemplo, el generador pide una salida analógica o un PWM, y el Bode pide una salida y dos entradas analógicas.
 
 Sin placa se elige **Simulador** en la lista de puertos.
@@ -28,9 +28,49 @@ Los instrumentos se pueden tener abiertos varios a la vez. El muestreo se repart
 | **DigIn** | Lee las entradas digitales y las muestra en binario, decimal y hexadecimal |
 | **DigOut** | Escribe las salidas digitales con interruptores en modo Manual o con patrones, rampa binaria, alternado 1010 y 0101, y caminar un 1 |
 
+## Capturas
+
+Capturas del TLG Instrument Manager conectado al simulador.
+
+La ventana principal, con el puerto, la identidad de la placa y los instrumentos.
+
+<p align="center"><img alt="Ventana principal del TLG Instrument Manager" src="./imgs/herramientas/hub_principal.png" /></p>
+
+**DMM**, multímetro.
+
+<p align="center"><img alt="DMM" src="./imgs/herramientas/hub_dmm.png" /></p>
+
+**Scope**, osciloscopio de 2 canales.
+
+<p align="center"><img alt="Scope" src="./imgs/herramientas/hub_scope.png" /></p>
+
+**FGEN**, generador de funciones.
+
+<p align="center"><img alt="FGEN" src="./imgs/herramientas/hub_fgen.png" /></p>
+
+**VPS**, fuente variable.
+
+<p align="center"><img alt="VPS" src="./imgs/herramientas/hub_vps.png" /></p>
+
+**PWM**, salidas PWM.
+
+<p align="center"><img alt="PWM" src="./imgs/herramientas/hub_pwm.png" /></p>
+
+**Bode**, respuesta en frecuencia.
+
+<p align="center"><img alt="Bode" src="./imgs/herramientas/hub_bode.png" /></p>
+
+**DigIn**, entradas digitales.
+
+<p align="center"><img alt="DigIn" src="./imgs/herramientas/hub_digin.png" /></p>
+
+**DigOut**, salidas digitales.
+
+<p align="center"><img alt="DigOut" src="./imgs/herramientas/hub_digout.png" /></p>
+
 ## Calibración
 
-La placa lee cuentas de 0 a 4095, y el Hub las convierte a voltios con el Vref de la placa. Para mejorar la exactitud hay tres ventanas de calibración.
+La placa devuelve cuentas del ADC (0 a 4095, o 0 a 1023 en Uno y Nano), y el TLG Instrument Manager las convierte a voltios con el Vref de la placa. Para mejorar la exactitud hay tres ventanas de calibración.
 
 | Ventana | Qué calibra |
 |---|---|
@@ -38,7 +78,13 @@ La placa lee cuentas de 0 a 4095, y el Hub las convierte a voltios con el Vref d
 | **CalΩ** | El óhmetro, con resistencias conocidas |
 | **CalV** | El factor real del divisor de entrada de un canal. Antes de usarla hay que verificar el divisor con un multímetro, porque un divisor mal armado puede dañar la tarjeta |
 
-La calibración se guarda por placa en el archivo `.cal_mod.json` de la carpeta del usuario. Aplica solo a las lecturas del Hub y no cambia el firmware.
+La calibración se guarda por placa en el archivo `.cal_mod.json` de la carpeta del usuario. Aplica solo a las lecturas del TLG Instrument Manager y no cambia el firmware.
+
+Las tres ventanas de calibración:
+
+<p align="center"><img alt="cal" src="./imgs/herramientas/hub_cal.png" /></p>
+<p align="center"><img alt="calohm" src="./imgs/herramientas/hub_calohm.png" /></p>
+<p align="center"><img alt="caldiv" src="./imgs/herramientas/hub_caldiv.png" /></p>
 
 ## Entradas y esquemas de acondicionamiento
 

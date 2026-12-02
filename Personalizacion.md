@@ -1,12 +1,14 @@
 # Personalización con JSON
 
+[English](./Personalization)
+
 Hay tres archivos JSON que puedes editar con cualquier editor de texto para ajustar el proyecto a tu gusto.
 
 | Archivo | Para qué sirve |
 |---|---|
 | `~\.lv_hub.json` | Idioma, tema y colores |
 | `~\.cal_mod.json` | Calibración de cada placa |
-| `~\CamiLab\bloques\*.json` | Bloques propios de CamiLab |
+| `~\MiLOVIP\bloques\*.json` | Bloques propios de MiLOVIP |
 
 Cierra la herramienta antes de editar y guarda una copia por si algo sale mal. Si el JSON queda roto (una coma de más, una comilla sin cerrar), la herramienta lo ignora y usa los valores por defecto.
 
@@ -62,7 +64,7 @@ Un tema oscuro con acento naranja:
 
 ## Calibración de la placa
 
-**`~\.cal_mod.json`** lo escribe el Hub cuando calibras una placa, así que normalmente no hace falta crearlo. Corrige las lecturas del ADC y el Vref de esa placa en particular.
+**`~\.cal_mod.json`** lo escribe el TLG Instrument Manager cuando calibras una placa, así que normalmente no hace falta crearlo. Corrige las lecturas del ADC y el Vref de esa placa en particular.
 
 ```json
 {
@@ -94,13 +96,13 @@ Lo más útil de editarlo a mano:
 - **Quitar una calibración mala:** borra el canal dentro de `ai`, o el archivo entero para volver a los valores de fábrica.
 - **Llevarla a otro PC:** copia el archivo.
 
-No hace falta tocar `a` y `b`; el Hub los calcula con dos puntos de medida.
+No hace falta tocar `a` y `b`; el TLG Instrument Manager los calcula con dos puntos de medida.
 
 ---
 
 ## Bloques propios
 
-Si necesitas mandar un comando del protocolo que CamiLab no trae, crea un JSON en `~\CamiLab\bloques\` y aparecerá en la paleta, en la categoría **Personalizados**. Cada archivo es un bloque. También puedes crearlos desde la ventana **Bloques personalizados** de CamiLab, sin escribir el JSON.
+Si necesitas mandar un comando del protocolo que MiLOVIP no trae, crea un JSON en `~\MiLOVIP\bloques\` y aparecerá en la paleta, en la categoría **Personalizados**. Cada archivo es un bloque. También puedes crearlos desde la ventana **Bloques personalizados** de MiLOVIP, sin escribir el JSON.
 
 El nombre del archivo identifica al bloque. Si lo cambias, los instrumentos guardados que lo usan dejan de encontrarlo.
 
@@ -171,7 +173,7 @@ Si un bloque no aparece, casi siempre es porque falta `nombre` o `cmd`, el `cmd`
 |---|---|
 | Cambiar el idioma | `lang` en `.lv_hub.json` |
 | Cambiar los colores | `custom_theme` en `.lv_hub.json` |
-| Mandar un comando nuevo desde CamiLab | Un JSON en `~\CamiLab\bloques\` |
+| Mandar un comando nuevo desde MiLOVIP | Un JSON en `~\MiLOVIP\bloques\` |
 | Quitar una calibración mala | `.cal_mod.json` |
 
-Ver también: [CamiLab](./CamiLab), [Hub](./Hub) y [Comunicación](./Comunicación-LabVIEW-ESP32).
+Ver también: [MiLOVIP](./MiLOVIP), [TLG Instrument Manager](./Hub) y [Comunicación](./Comunicación-LabVIEW-ESP32).

@@ -4,7 +4,7 @@
 
 ## General
 
-### Qué es LV_ESP32
+### Qué es TLG
 
 Un framework educativo que conecta LabVIEW con placas ESP32, Arduino y Nucleo por puerto serie. Permite usar pines digitales, PWM, entradas analógicas, DAC, servos, NeoPixels y LCD I2C sin programar la placa.
 
@@ -23,7 +23,7 @@ Sí, bajo licencia MIT.
 - Se carga el firmware con un programa con ventana (`scripts\Flasher.bat`) que usa esptool, dfu-util y avrdude incluidos en el proyecto.
 - Hay una variante ONLINE con WiFi, FTP y tarjeta SD para ESP32.
 - Hay un generador de funciones por hardware en el DAC de la ESP32 Wrover.
-- Hay herramientas de escritorio en Python, el Hub y CamiLab (nombres provisionales), y un programa para probar la placa sin LabVIEW (Tester). Ver [Herramientas de escritorio](./Herramientas).
+- Hay herramientas de escritorio en Python, el TLG Instrument Manager y MiLOVIP, y un programa para probar la placa sin LabVIEW (TLG CLI). Ver [Herramientas de escritorio](./Herramientas).
 
 Los VIs de versiones anteriores que mandaban el número de pin no son compatibles con el protocolo nuevo.
 
@@ -31,15 +31,15 @@ Los VIs de versiones anteriores que mandaban el número de pin no son compatible
 
 ### Qué placas son compatibles
 
-ESP32 Wrover, Arduino Nano ESP32, Nucleo F303K8, Arduino Uno y Arduino Nano. Ver [Hardware compatible](./Hardware_compatible). Hasta ahora solo se ha probado en hardware el ESP32 Wrover; el resto compila y está pendiente de verificar.
+ESP32 Wrover, Arduino Nano ESP32, Nucleo F303K8, Arduino Uno y Arduino Nano. Ver [Hardware compatible](./Hardware_compatible). Están verificados en hardware el ESP32 Wrover, el Nano ESP32, el Uno y el Nano (variante base). La Nucleo F303K8 y las variantes ONLINE compilan y están pendientes de verificar.
 
 ### Los pines son los mismos en todas las placas
 
 No, pero no tienes que preocuparte: LabVIEW usa el número de canal y cada placa lo asigna a su propio pin. Consulta la tabla de tu placa para saber dónde conectar.
 
-### Por qué una lectura analógica de un Uno da el mismo rango que un ESP32
+### Por qué una lectura analógica de un Uno llega hasta 1023 y la de un ESP32 hasta 4095
 
-Porque el firmware escala todas las lecturas a 0 a 4095.
+Porque el firmware devuelve las cuentas del ADC sin escalar. El Uno y el Nano tienen ADC de 10 bits (0 a 1023) y el ESP32, el Nano ESP32 y la Nucleo de 12 bits (0 a 4095). Para obtener voltios, divide entre el máximo de tu placa y multiplica por Vref.
 
 ### Qué significa que una placa no tenga DAC
 
@@ -85,7 +85,7 @@ Con el comando de identidad `EF` (ejemplo `Board_Info_Ex.vi`). Responde una lín
 
 ### Necesito internet
 
-Solo la primera vez que abres una herramienta de escritorio (carga, Hub o CamiLab), para instalar PyQt5.
+Solo la primera vez que abres una herramienta de escritorio (carga, TLG Instrument Manager o MiLOVIP), para instalar PyQt5.
 
 ### Puedo modificar el firmware
 
@@ -93,19 +93,19 @@ Sí, es código abierto, pero necesitas compilarlo con PlatformIO (proyecto `pla
 
 ### Puedo usar la placa sin LabVIEW
 
-Sí. El Hub ofrece instrumentos virtuales y CamiLab un editor de bloques, los dos en Python y con el mismo protocolo. Ver [Herramientas de escritorio](./Herramientas).
+Sí. El TLG Instrument Manager ofrece instrumentos virtuales y MiLOVIP un editor de bloques, los dos en Python y con el mismo protocolo. Ver [Herramientas de escritorio](./Herramientas).
 
 ### Cómo pruebo sin una placa
 
-El Hub y CamiLab tienen un simulador, una placa virtual que responde el mismo protocolo. En el Hub se elige Simulador en la lista de puertos. Sirve para aprender la interfaz, no para medir.
+El TLG Instrument Manager y MiLOVIP tienen un simulador, una placa virtual que responde el mismo protocolo. En el TLG Instrument Manager se elige Simulador en la lista de puertos. Sirve para aprender la interfaz, no para medir.
 
-### Qué son Hub y CamiLab
+### Qué son TLG Instrument Manager y MiLOVIP
 
-Son los nombres provisionales de dos herramientas de escritorio. [Hub](./Hub) reúne los instrumentos virtuales y [CamiLab](./CamiLab) es el editor visual de bloques. Los nombres pueden cambiar.
+Son dos herramientas de escritorio. [TLG Instrument Manager](./Hub) reúne los instrumentos virtuales y [MiLOVIP](./MiLOVIP) es el editor visual de bloques.
 
 ## Instalación del paquete
 
-### No encuentro LV_ESP32 en VIPM
+### No encuentro TLG en VIPM
 
 1. Verifica la conexión a internet: la instalación en línea la necesita.
 2. Actualiza VIPM a la última versión.
@@ -183,7 +183,7 @@ Sí. Abre una conexión separada para cada placa, cada una en su puerto, y ciér
 
 ### Cuál es la velocidad máxima
 
-115200 baudios. En la práctica se alcanzan de 100 a 500 lecturas por segundo, limitadas por el USB y por LabVIEW. Es suficiente para temperatura, luz o posición, pero no para audio o vibración. El Hub y CamiLab usan el mismo enlace, así que tienen el mismo límite.
+115200 baudios. En la práctica se alcanzan de 100 a 500 lecturas por segundo, limitadas por el USB y por LabVIEW. Es suficiente para temperatura, luz o posición, pero no para audio o vibración. El TLG Instrument Manager y MiLOVIP usan el mismo enlace, así que tienen el mismo límite.
 
 ### Puedo leer varios sensores a la vez
 

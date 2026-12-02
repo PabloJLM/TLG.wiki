@@ -9,7 +9,7 @@ This page explains how to flash the firmware to the board and check that it resp
 - A board from the [Compatible hardware](./Compatible_hardware) list.
 - A **data** USB cable (not charge-only).
 - Windows, with the project unzipped (on Linux and macOS use `scripts/lv.sh`, see [Desktop tools](./Tools)).
-- Internet only the first time the flasher is opened (it installs PyQt5).
+- Internet only the first time the TLG Firmware Installer is opened (it installs PyQt5).
 
 If the board does not show up as a COM port, install the driver for its chip: [CH340](https://sparks.gogo.co.nz/ch340.html) or [CP2102](https://www.silabs.com/developers/usb-to-uart-bridge-vcp-drivers).
 
@@ -22,6 +22,10 @@ If the board does not show up as a COM port, install the driver for its chip: [C
 5. When it finishes, the program sends a ping to the board. It must answer `AA`.
 
 If you close the program before the flash ends, repeat from step 3.
+
+This is the flashing window:
+
+<p align="center"><img alt="Flash firmware window" src="./imgs/herramientas/flasher_cargar.png" /></p>
 
 ## Which tool each board uses
 
@@ -44,10 +48,10 @@ The tools are in `Config\flashtools` (`esptool`, `dfu-util` and `avrdude`). The 
 
 With the firmware loaded, you can check the communication in several ways:
 
-1. **Ping from the flasher:** when the flash ends, `AA` must appear.
-2. **From LabVIEW:** open `Interno\Probador.vi` or any example, choose the port in the VISA resource and run it. To check which firmware the board has, use the example `Ejemplos\Avanzados\Board_Info_Ex.vi`.
+1. **Ping from the TLG Firmware Installer:** when the flash ends, `AA` must appear.
+2. **From LabVIEW:** open any example, choose the port in the VISA resource and run it. To check which firmware the board has, use the example `Ejemplos\Avanzados\Board_Info_Ex.vi`.
 3. **Without LabVIEW:** `scripts\Tester.bat` sends single commands and shows the answer in hexadecimal.
-4. **With the Hub:** `scripts\Hub.bat` connects to the board and shows its identity and its Vref. See [Desktop tools](./Tools).
+4. **With the TLG Instrument Manager:** `scripts\Hub.bat` connects to the board and shows its identity and its Vref. See [Desktop tools](./Tools).
 
 ## If something fails
 

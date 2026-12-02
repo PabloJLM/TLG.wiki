@@ -36,7 +36,7 @@ Bytes are shown in hexadecimal.
 | `02` | Digital input (DI) | `02 channel 00` | `A0`, `A1` or `XX` |
 | `03` | NeoPixel, all | `03 R G B` | `AA` |
 | `04` | NeoPixel, one | `04 index R G B` | `AA` or `XX` |
-| `05` | Analog input (AI) | `05 channel` | Text `0` to `4095` and newline |
+| `05` | Analog input (AI) | `05 channel` | Text `0` to `4095` (`0` to `1023` on Uno and Nano) and newline |
 | `06` | Analog output (DAC) | `06 channel value` | `AA` or `XX` (value 0 to 255) |
 | `07` | PWM | `07 channel duty` | `AA` or `XX` (duty 0 to 255, 1 kHz) |
 | `08` | Servo | `08 channel angle` | `AA` or `XX` (angle 0 to 180) |
@@ -52,7 +52,7 @@ The response is a number as text followed by a newline (for example `2048`). Spe
 - `-1`: reading not available right now (ADC2 pins with WiFi connected).
 - `-2`: invalid channel.
 
-All boards return the 0 to 4095 range; on boards with a 10-bit ADC the firmware scales the value.
+The value is the ADC counts at their native resolution, unscaled: 0 to 4095 on ESP32, Nano ESP32 and Nucleo (12 bit) and 0 to 1023 on Uno and Nano (10 bit).
 
 ### I2C LCD
 
@@ -90,6 +90,8 @@ They exist only in the ONLINE firmwares (ESP32 and Nano ESP32). Credentials are 
 WiFi status: 0 off, 1 connecting, 2 connected, 3 failed. FTP status: 0 off, 1 active, 2 SD error. After `C2`, poll `C3` until WiFi reports 2. The radio starts off, so ADC2 works until it is connected.
 
 The FTP server exposes the SD card; the client is the computer (Windows Explorer, FileZilla, etc.).
+
+**Known limitation of the ONLINE version (firmware 3.0.0).** If `C4` is sent while WiFi has never been connected, the board first sends a system error line (`... ESP_ERR_WIFI_NOT_INIT`) and then the `AA`. A client that reads only 2 bytes gets `[ ` and loses sync. Send `C4` only when `C3` reports WiFi connecting or connected (state 1 or 2), or flush the buffer after sending it.
 
 ## DAC function generator commands
 
@@ -136,7 +138,7 @@ All bytes in hexadecimal. `F0` is a single byte, do not split it into `F` and `0
 
 On the LCD, `27` is the I2C address as is and `04` is the text length. On the generator, 1 Hz is 1000 mHz, that is `00 00 03 E8`. On `C1`, `03` and `08` are the lengths of the SSID and the password, followed by both full texts in ASCII.
 
-The **Tester** program (`scripts\Tester.bat`) builds these frames and shows the answer in hexadecimal, which helps to check a command before building the VI.
+The **TLG CLI** program (`scripts\Tester.bat`) builds these frames and shows the answer in hexadecimal, which helps to check a command before building the VI.
 
 ## Building a command in LabVIEW
 

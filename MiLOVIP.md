@@ -1,8 +1,8 @@
-# CamiLab, editor visual de bloques
+# MiLOVIP, editor visual de bloques
 
-[English](./CamiLab_English)
+[English](./MiLOVIP_English)
 
-El nombre **CamiLab** es provisional. Es un editor visual en Python, con la idea de LabVIEW, para armar instrumentos que hablan con la placa sin escribir código. Se abre con `scripts\CamiLab.bat` (ver [Herramientas de escritorio](./Herramientas)).
+**MiLOVIP** es un editor visual en Python, con la idea de LabVIEW, para armar instrumentos que hablan con la placa sin escribir código. Se abre con `scripts\MiLOVIP.bat` (ver [Herramientas de escritorio](./Herramientas)).
 
 ## Qué es un instrumento
 
@@ -13,13 +13,37 @@ Cada instrumento tiene dos vistas, que se alternan con el botón **Panel y Diagr
 
 Un instrumento se guarda en un archivo `.cami`. Se ejecuta con **Ejecutar** y se detiene con **Abortar**. El **Monitor del protocolo** muestra los comandos enviados en hexadecimal y las respuestas de la placa, lo cual sirve para entender qué manda cada bloque.
 
+## Capturas
+
+La pantalla de inicio de MiLOVIP:
+
+<p align="center"><img alt="Inicio de MiLOVIP" src="./imgs/herramientas/milovip_inicio.png" /></p>
+
+Un mismo instrumento tiene dos vistas. Esta es el **panel frontal** y el **diagrama de bloques** de un ejemplo sencillo (Prender un LED):
+
+<p align="center"><img alt="Panel frontal" src="./imgs/herramientas/milovip_led_panel.png" /></p>
+<p align="center"><img alt="Diagrama de bloques" src="./imgs/herramientas/milovip_led_diagrama.png" /></p>
+
+El ejemplo **Osciloscopio de 2 canales** ejecutándose en el simulador, con el Monitor del protocolo abajo:
+
+<p align="center"><img alt="Osciloscopio en ejecución" src="./imgs/herramientas/milovip_osciloscopio_ejecutando.png" /></p>
+
+El **Generador de funciones (DAC)**, su panel y su diagrama con un While Loop:
+
+<p align="center"><img alt="Panel del generador" src="./imgs/herramientas/milovip_generador_panel.png" /></p>
+<p align="center"><img alt="Diagrama del generador" src="./imgs/herramientas/milovip_generador_diagrama.png" /></p>
+
+Un ejemplo con estructura **Case** (manual y automático):
+
+<p align="center"><img alt="Diagrama con Case" src="./imgs/herramientas/milovip_case_diagrama.png" /></p>
+
 ## Bloques
 
 La paleta tiene 77 elementos agrupados por categoría.
 
 | Categoría | Contenido |
 |---|---|
-| **LV_ESP32** | Abrir y Cerrar puerto, escribir y leer digital, leer analógico, escribir analógico (DAC), generador DAC y detenerlo, PWM, servo, NeoPixel (toda la tira o un píxel), pin de NeoPixel, estado del generador DAC y LCD |
+| **TLG** | Abrir y Cerrar puerto, escribir y leer digital, leer analógico, escribir analógico (DAC), generador DAC y detenerlo, PWM, servo, NeoPixel (toda la tira o un píxel), pin de NeoPixel, estado del generador DAC y LCD |
 | **Diagnóstico** | Ping, con tiempo de respuesta, e identidad de la placa |
 | **WiFi y FTP** | Guardar WiFi, conectar, desconectar, estado, guardar usuario de FTP y encender el FTP con la SD. Solo con el firmware ONLINE |
 | **Numérico** | Constante, sumar, restar, multiplicar, dividir, valor absoluto, raíz, redondear, aleatorio, escalar (m·x + b) y mapear rango |
@@ -63,11 +87,11 @@ Un proyecto es un archivo `.camp` que agrupa varios instrumentos. Guarda el nomb
 
 - **Tema** claro, oscuro o personalizado, en el menú Ver.
 - **Idioma** español o inglés, en el menú Herramientas.
-- **Asociar archivos .cami y .camp** hace que al abrir uno de esos archivos se abra CamiLab.
-- El menú **Herramientas** abre el Hub y el Flasher.
+- **Asociar archivos .cami y .camp** hace que al abrir uno de esos archivos se abra MiLOVIP.
+- El menú **Herramientas** abre el TLG Instrument Manager y el TLG Firmware Installer.
 
 ## Límites
 
-- CamiLab ejecuta el diagrama en la computadora y manda un comando serie por cada bloque de la placa. La velocidad depende del puerto serie, igual que en el Hub, y no sirve para señales rápidas.
+- MiLOVIP ejecuta el diagrama en la computadora y manda un comando serie por cada bloque de la placa. La velocidad depende del puerto serie, igual que en el TLG Instrument Manager, y no sirve para señales rápidas.
 - Los bloques de WiFi y FTP solo se han probado contra el simulador, que imita el firmware ONLINE con valores inventados. La clave del WiFi queda escrita en el archivo del instrumento.
 - Solo se ha verificado con la ESP32 Wrover. Ver [Herramientas de escritorio](./Herramientas).
